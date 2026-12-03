@@ -1,0 +1,4 @@
+# Liberato Community
+User-agent: *
+Allow: /
+Disallow: /admin.html

@@ -1,0 +1,9 @@
+.DS_Store
+.env
+.env.*
+*.py
+DOCS/
+Procfile
+requirements.txt
+_lab*.html
+.claude/

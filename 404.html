@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#06070D">
+<meta name="robots" content="noindex">
+<title>Página no encontrada · Liberato Community</title>
+<!-- GitHub Pages sirve este archivo en cualquier dirección que no exista: por eso todas las rutas son absolutas (/…). -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{if(localStorage.getItem('lbc_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<link rel="stylesheet" href="/lbc-ui.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{
+  background:var(--lbc-bg,#06070D);color:var(--lbc-ink,#F3F0E7);font-family:var(--lbc-font-sans,'DM Sans',system-ui,sans-serif);line-height:1.5;
+  min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:max(32px,calc(env(safe-area-inset-top,0px) + 24px)) 24px max(32px,calc(env(safe-area-inset-bottom,0px) + 24px));
+  background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(204,169,79,0.07),transparent);
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+}
+main{width:100%;max-width:440px;}
+.marca{display:inline-block;font-family:var(--lbc-font-serif,'Cormorant Garamond',Georgia,serif);font-size:26px;font-weight:400;letter-spacing:0.1em;color:var(--lbc-ink,#F3F0E7);text-decoration:none;margin-bottom:40px;}
+.marca span{color:var(--lbc-gold,#CCA94F);}
+.codigo{font-family:var(--lbc-font-mono,'DM Mono',ui-monospace,monospace);font-size:12px;letter-spacing:0.22em;text-transform:uppercase;color:var(--lbc-gold,#CCA94F);margin-bottom:14px;}
+h1{font-family:var(--lbc-font-serif,'Cormorant Garamond',Georgia,serif);font-weight:300;font-size:clamp(32px,9vw,44px);line-height:1.12;margin-bottom:14px;}
+h1 em{font-style:italic;color:var(--lbc-gold-2,#E7CC74);}
+p{font-size:16px;color:var(--lbc-ink-2,rgba(243,240,231,0.74));margin-bottom:32px;}
+.acciones{display:flex;flex-direction:column;gap:12px;}
+@media(min-width:520px){.acciones{flex-direction:row;justify-content:center;}.acciones .lbc-btn{min-width:190px;}}
+</style>
+</head>
+<body>
+<main>
+  <a class="marca" href="/homepage.html" aria-label="Liberato Community · Inicio">Liberato <span>Community</span></a>
+  <div class="codigo" data-es="Error 404" data-en="Error 404">Error 404</div>
+  <h1 data-es-html="Esta página <em>no existe</em>" data-en-html="This page <em>doesn’t exist</em>">Esta página <em>no existe</em></h1>
+  <p data-es="El enlace puede estar mal escrito o la página se movió. Desde el inicio llegas a todo." data-en="The link may be mistyped or the page has moved. You can reach everything from the home page.">El enlace puede estar mal escrito o la página se movió. Desde el inicio llegas a todo.</p>
+  <div class="acciones">
+    <a class="lbc-btn lbc-btn--primary lbc-btn--lg" href="/homepage.html" data-es="Ir al inicio" data-en="Go to home">Ir al inicio</a>
+    <a class="lbc-btn lbc-btn--ghost lbc-btn--lg" href="/auth.html?login=1" data-es="Iniciar sesión" data-en="Sign in">Iniciar sesión</a>
+  </div>
+</main>
+<script>
+// Mismo idioma que el resto del sitio (lbc_lang). Sin analítica ni llamadas de red.
+(function(){
+  var en=false; try{ en=localStorage.getItem('lbc_lang')==='en'; }catch(e){}
+  if(!en) return;
+  document.documentElement.lang='en';
+  document.title='Page not found · Liberato Community';
+  var a=document.querySelectorAll('[data-en]'); for(var i=0;i<a.length;i++) a[i].textContent=a[i].getAttribute('data-en');
+  var h=document.querySelectorAll('[data-en-html]'); for(var j=0;j<h.length;j++) h[j].innerHTML=h[j].getAttribute('data-en-html');
+})();
+</script>
+</body>
+</html>
