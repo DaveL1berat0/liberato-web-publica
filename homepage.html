@@ -2562,26 +2562,56 @@ src="https://www.facebook.com/tr?id=1170040262018171&ev=PageView&noscript=1"
   </div>
 </section>
 
-<footer>
+<style>
+/* Pie rediseñado 9-dic-2026: todo centrado, redes con emoji en pastillas, columnas centradas. */
+html.lbc-v101 footer.lbc-foot{text-align:center;}
+html.lbc-v101 .lbc-foot .footer-logo{font-size:26px;margin-bottom:6px;}
+html.lbc-v101 .lbc-foot .foot-tag{font-size:13px;color:rgba(243,240,231,0.56);margin:0 0 22px;letter-spacing:0.02em;}
+html.lbc-v101 .lbc-foot .footer-h{display:block;text-align:center;margin:0 0 12px;}
+html.lbc-v101 .lbc-foot .foot-social{display:flex;flex-direction:column;align-items:center;max-width:720px;margin:0 auto 30px;}
+html.lbc-v101 .lbc-foot .foot-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;}
+html.lbc-v101 .lbc-foot .foot-chips a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid rgba(204,169,79,0.28);border-radius:999px;background:rgba(204,169,79,0.05);font-size:15px;color:rgba(243,240,231,0.86);text-decoration:none;transition:border-color .2s ease,background .2s ease,color .2s ease;}
+@media (hover:hover){html.lbc-v101 .lbc-foot .foot-chips a:hover{border-color:rgba(204,169,79,0.7);background:rgba(204,169,79,0.12);color:var(--lbc-gold-2);}}
+html.lbc-v101 .lbc-foot .foot-chips a:active{border-color:rgba(204,169,79,0.7);color:var(--lbc-gold-2);}
+html.lbc-v101 .lbc-foot .fe{font-size:17px;line-height:1;}
+html.lbc-v101 .lbc-foot .footer-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px;max-width:820px;margin:0 auto 28px;text-align:center;}
+html.lbc-v101 .lbc-foot .footer-col{display:flex;flex-direction:column;align-items:center;}
+html.lbc-v101 .lbc-foot .footer-col a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;font-size:15px;}
+html.lbc-v101 .lbc-foot .foot-sep{width:56px;height:1px;background:rgba(204,169,79,0.35);border:0;margin:0 auto 26px;}
+@media (max-width:640px){
+  html.lbc-v101 .lbc-foot .footer-cols{grid-template-columns:1fr;gap:22px;}
+  html.lbc-v101 .lbc-foot .foot-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:340px;}
+  html.lbc-v101 .lbc-foot .foot-chips a{justify-content:center;font-size:14px;padding:0 12px;}
+}
+</style>
+<footer class="lbc-foot">
   <div class="footer-logo">Liberato <span>Community</span></div>
+  <p class="foot-tag">Day trading en vivo del mercado de EE. UU.</p>
+  <div class="footer-col foot-social" role="navigation" aria-label="Redes sociales">
+    <div class="footer-h">Síguenos</div>
+    <div class="foot-chips">
+      <a href="https://www.instagram.com/liberatotrader" target="_blank" rel="noopener"><span class="fe" aria-hidden="true">📸</span><span>Instagram</span></a>
+      <a href="https://www.youtube.com/channel/UC-zyJASC9rcbohzoGU4ljWQ" target="_blank" rel="noopener"><span class="fe" aria-hidden="true">▶️</span><span>YouTube</span></a>
+      <a href="https://discord.gg/fsxg7SXwTq" target="_blank" rel="noopener"><span class="fe" aria-hidden="true">💬</span><span>Discord</span></a>
+      <a href="https://www.tiktok.com/@liberatotrader" target="_blank" rel="noopener"><span class="fe" aria-hidden="true">🎵</span><span>TikTok</span></a>
+      <a href="https://x.com/liberatotrader" target="_blank" rel="noopener"><span class="fe" aria-hidden="true">✖️</span><span>X</span></a>
+      <a href="https://www.threads.net/@liberatotrader" target="_blank" rel="noopener"><span class="fe" aria-hidden="true">🧵</span><span>Threads</span></a>
+    </div>
+  </div>
+  <hr class="foot-sep">
   <div class="footer-cols" role="navigation" aria-label="Pie de página">
     <div class="footer-col"><div class="footer-h">Producto</div>
-      <a href="#pro-plan" data-go="daytrading_preview.html">Day Trading</a>
-      <a href="#pro-plan" data-go="journal.html">Journal</a>
-      <a href="#pro-plan" data-go="earnings.html">Earnings</a>
-      <a href="#pro-plan" data-go="options.html">Options</a>
-    </div>
-    <div class="footer-col"><div class="footer-h">Comunidad</div>
-      <a href="https://www.instagram.com/liberatotrader" target="_blank" rel="noopener">Instagram</a>
-      <a href="https://www.youtube.com/channel/UC-zyJASC9rcbohzoGU4ljWQ" target="_blank" rel="noopener">YouTube</a>
-      <a href="https://discord.gg/fsxg7SXwTq" target="_blank" rel="noopener">Discord</a>
-    </div>
-    <div class="footer-col"><div class="footer-h">Legal</div>
-      <a href="politicas.html">Políticas y avisos legales</a>
+      <a href="#pro-plan" data-go="daytrading_preview.html"><span class="fe" aria-hidden="true">📈</span><span>Day Trading</span></a>
+      <a href="#pro-plan" data-go="journal.html"><span class="fe" aria-hidden="true">📓</span><span>Journal</span></a>
+      <a href="#pro-plan" data-go="earnings.html"><span class="fe" aria-hidden="true">📊</span><span>Earnings</span></a>
+      <a href="#pro-plan" data-go="options.html"><span class="fe" aria-hidden="true">🎯</span><span>Options</span></a>
     </div>
     <div class="footer-col"><div class="footer-h">Contacto</div>
-      <a href="#" onclick="openContactModal(event)">Contacto</a>
-      <a href="https://wa.me/971529218605" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+      <a href="#" onclick="openContactModal(event)"><span class="fe" aria-hidden="true">✉️</span><span>Contacto</span></a>
+      <a href="https://wa.me/971529218605" target="_blank" rel="noopener"><span class="fe" aria-hidden="true">📱</span><span>Escríbenos por WhatsApp</span></a>
+    </div>
+    <div class="footer-col"><div class="footer-h">Legal</div>
+      <a href="politicas.html"><span class="fe" aria-hidden="true">⚖️</span><span>Políticas y avisos legales</span></a>
     </div>
   </div>
   <div class="lbc-seg footer-lang" role="group" aria-label="Idioma / Language">
@@ -3934,6 +3964,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeNewslet
     'Notificarme cuando abra →': 'Notify me when it opens →',
     'Aviso legal:': 'Legal notice:',
     'Contacto': 'Contact',
+    'Síguenos': 'Follow us',
+    'Day trading en vivo del mercado de EE. UU.': 'Live day trading in the US market',
     '¿Tienes preguntas? ¡Pregúntame!': 'Have questions? Ask me!',
     'Asistente': 'Assistant',
     'Siempre disponible': 'Always available',
