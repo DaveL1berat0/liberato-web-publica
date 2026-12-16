@@ -3868,7 +3868,8 @@ function _shrPaint(){
     var m=_shrModel();_shrCanvas=LBCShare.render(m,2);
     var pv=document.getElementById('shr-prev');pv.src=_shrCanvas.toDataURL('image/png');
     document.querySelectorAll('#shr-seg button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m.mode);});
-    if(m.mode!==_shrMode&&msg)msg.textContent='Para mostrar % define el tamaño de tu cuenta (⚙); mostramos R.';
+    if(m.rUnavailable&&msg)msg.textContent='R no disponible: solo '+m.rCover+' operaciones tienen stop real. Usa «Solo %».';
+    else if(m.mode!==_shrMode&&msg)msg.textContent='Para mostrar % define el tamaño de tu cuenta (⚙); mostramos R.';
     else if(msg)msg.textContent='';
     _shrMode=m.mode;
   });

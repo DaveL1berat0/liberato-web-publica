@@ -16,7 +16,13 @@
   function rTxt(r) { return (r >= 0 ? '+' : '-') + Math.abs(r).toFixed(1) + 'R'; }
   function pctTxt(p) { return (p >= 0 ? '+' : '-') + Math.abs(p).toFixed(2) + '%'; }
   // R firmado de una operación: solo con stop real (rr>0). El signo sale de los puntos.
-  function sR(t) { return (t && t.rr > 0) ? (t.points >= 0 ? 1 : -1) * t.rr : null; }
+  // El signo sale del P&L real (el mismo que usa el resto de la imagen): con realizedPnl del bróker los puntos
+  // pueden tener otro signo (escalados, comisiones) y daban R al revés del dinero.
+  function sR(t) {
+    if (!(t && t.rr > 0)) return null;
+    var sg = t.pnl > 0 ? 1 : t.pnl < 0 ? -1 : (t.points >= 0 ? 1 : -1);
+    return sg * t.rr;
+  }
 
   // mode: 'usd' | 'r' | 'pct'. Devuelve el modelo ya listo para dibujar (sin tocar el DOM).
   function buildModel(o) {
@@ -36,7 +42,8 @@
       var ds = yr + '-' + p2(mo + 1) + '-' + p2(d), dt = by[ds] || [];
       var pnl = dt.reduce(function (s, t) { return s + (t.pnl || 0); }, 0);
       var rs = dt.map(sR).filter(function (x) { return x !== null; });
-      var rSum = rs.length ? rs.reduce(function (a, b) { return a + b; }, 0) : null;
+      // R del día solo si TODAS sus operaciones tienen R; si no, «—» (no mezclar en silencio).
+      var rSum = (rs.length && rs.length === dt.length) ? rs.reduce(function (a, b) { return a + b; }, 0) : null;
       var label = '';
       if (dt.length) {
         if (mode === 'usd') label = money(pnl);
@@ -51,14 +58,16 @@
     var tot = trades.reduce(function (s, t) { return s + (t.pnl || 0); }, 0);
     var rAll = trades.map(sR).filter(function (x) { return x !== null; });
     var rTot = rAll.length ? rAll.reduce(function (a, b) { return a + b; }, 0) : null;
-    var totLabel = mode === 'usd' ? money(tot) : mode === 'pct' ? pctTxt(tot / acct * 100) : (rTot === null ? '—' : rTxt(rTot));
-    var note = (mode === 'r' && rAll.length && rAll.length < trades.length)
-      ? 'R medido en ' + rAll.length + ' de ' + trades.length + ' operaciones con stop real' : '';
+    // Si faltan muchas operaciones con stop (< 50 %), el R del mes no representa el mes: no se muestra.
+    var rUnavailable = mode === 'r' && trades.length > 0 && (rAll.length === 0 || rAll.length / trades.length < 0.5);
+    var totLabel = mode === 'usd' ? money(tot) : mode === 'pct' ? pctTxt(tot / acct * 100) : ((rTot === null || rUnavailable) ? '—' : rTxt(rTot));
+    var note = (mode === 'r' && !rUnavailable && rAll.length && rAll.length < trades.length)
+      ? 'R de ' + rAll.length + ' de ' + trades.length + ' operaciones (las demás sin stop real)' : '';
     var st = o.st || {};
     return {
-      title: MES[mo] + ' ' + yr, mode: mode, offset: offset, dim: dim, days: days, note: note,
+      title: MES[mo] + ' ' + yr, mode: mode, rUnavailable: rUnavailable, rCover: rAll.length + '/' + trades.length, offset: offset, dim: dim, days: days, note: note,
       totals: {
-        pnlLabel: trades.length ? totLabel : '—', pnlSign: tot > 0 ? 1 : tot < 0 ? -1 : 0,
+        pnlLabel: trades.length ? totLabel : '—', pnlSign: mode === 'r' ? ((rUnavailable || rTot === null) ? 0 : (rTot > 0 ? 1 : rTot < 0 ? -1 : 0)) : (tot > 0 ? 1 : tot < 0 ? -1 : 0),
         wr: trades.length && st.wr != null ? st.wr + '%' : '—',
         winDays: tradedD ? winD + '/' + tradedD : '—',
         n: String(trades.length)
