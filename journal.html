@@ -1590,7 +1590,27 @@ a[title="Volver al inicio"]{width:32px !important;padding:0 !important;border-ra
 .dfp-clr:hover{color:rgba(232,228,217,0.6);}
 
 /* ── Selector de CUENTAS (junto al date-picker) ── */
-.acct-picker{position:relative;}
+.acct-picker{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.acct-picker .acct-btn,.acct-picker .acct-refresh{min-height:var(--lbc-h-md,44px);box-sizing:border-box;}
+#v-calendar .acct-picker .acct-refresh{display:none;}  /* en Calendario RESYNC vive en la cabecera del mes, junto a Compartir */
+.cal-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+.cal-head-actions .acct-refresh,.cal-share-btn{min-height:var(--lbc-h-sm,36px);box-sizing:border-box;padding:0 14px;}
+.cal-share-btn{display:inline-flex;align-items:center;gap:7px;background:rgba(204,169,79,0.10);border:0.5px solid rgba(204,169,79,0.45);border-radius:10px;color:var(--gold);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.04em;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.cal-share-btn:hover{background:rgba(204,169,79,0.18);border-color:var(--gold);}
+@media(max-width:560px){.cal-header{flex-wrap:wrap;gap:12px;}.cal-head-nav{order:1;flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;}.cal-head-actions{order:2;flex:1 1 100%;justify-content:stretch;}.cal-head-actions>button{flex:1 1 0;justify-content:center;}}
+.cal-head-nav{display:flex;align-items:center;gap:14px;}
+.shr-ov{position:fixed;inset:0;z-index:100010;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto;}
+.shr-ov.on{display:flex;}
+.shr-box{background:var(--surface,#0e1016);border:0.5px solid rgba(204,169,79,0.35);border-radius:16px;padding:18px;max-width:420px;width:100%;box-sizing:border-box;font-family:'DM Mono',monospace;}
+.shr-box h3{margin:0 0 12px;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:400;font-size:24px;color:var(--text);}
+.shr-seg{display:flex;gap:6px;margin-bottom:12px;}
+.shr-seg button{flex:1;min-height:36px;border-radius:9px;border:0.5px solid var(--border2);background:rgba(0,0,0,.3);color:var(--text2);font-family:inherit;font-size:11px;cursor:pointer;}
+.shr-seg button.on{border-color:var(--gold);color:var(--gold);background:rgba(204,169,79,.1);}
+.shr-prev{display:block;margin:0 auto 12px;max-height:min(58vh,520px);max-width:100%;border-radius:10px;border:0.5px solid var(--border2);}
+.shr-act{display:flex;gap:8px;}
+.shr-act button{flex:1;min-height:44px;border-radius:10px;border:0;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+.shr-go{background:var(--gold);color:#0a0a0a;}.shr-dl{background:rgba(255,255,255,.06);color:var(--text);border:0.5px solid var(--border2)!important;}
+.shr-msg{font-size:11px;color:var(--text3);line-height:1.5;margin-top:10px;min-height:16px;}
 .acct-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.04);border:0.5px solid rgba(204,169,79,0.25);border-radius:10px;padding:9px 13px;color:#E8E4D9;font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;transition:border-color .2s,background .2s;white-space:nowrap;}
 .acct-btn:hover{border-color:rgba(204,169,79,0.45);background:rgba(204,169,79,0.06);}
 .acct-btn .acct-ico{color:rgba(204,169,79,0.6);font-size:11px;}
@@ -2621,9 +2641,12 @@ window.profileSetLang=profileSetLang;window.profileChangePassword=profileChangeP
     <div class="cal-stats-bar" id="cal-stats"></div>
     <div class="cal-outer">
       <div class="cal-header">
-        <button aria-label="Anterior" class="cnav" id="cprev">‹</button>
-        <span class="cal-label" id="cal-label">Junio 2026</span>
-        <button aria-label="Siguiente" class="cnav" id="cnext">›</button>
+        <div class="cal-head-nav">
+          <button aria-label="Anterior" class="cnav" id="cprev">‹</button>
+          <span class="cal-label" id="cal-label">Junio 2026</span>
+          <button aria-label="Siguiente" class="cnav" id="cnext">›</button>
+        </div>
+        <div class="cal-head-actions" id="cal-head-actions"></div>
       </div>
       <div class="cal-mode-row" id="cal-mode-row">
         <button class="cal-mode-btn active" data-m="money" onclick="setCalMode('money')">$</button>
@@ -2997,6 +3020,7 @@ window.profileSetLang=profileSetLang;window.profileChangePassword=profileChangeP
 </div>
 
 <script src="journal-analytics.js"></script>
+<script src="journal-share.js"></script>
 <script>
 // ── CONSTANTS ──
 // $ por punto de cada contrato de futuros (especificación de CME/CBOT/NYMEX/COMEX). Antes solo
@@ -3820,8 +3844,69 @@ function renderCal(){
   if(cellCount%7!==0)weekPnls.push({pnl:curWeekPnl,pts:curWeekPts,days:curWeekDays});
   document.getElementById('cal-grid').innerHTML=html;
   document.getElementById('cal-week-col').innerHTML=weekPnls.map(function(w,i){var c=w.pnl>0?'var(--green)':w.pnl<0?'var(--red)':'var(--text3)';return '<div class="cal-week-card"><div class="cwc-label"><span class="cwc-wk">Semana </span><span class="cwc-wn">'+(i+1)+'</span></div><div class="cwc-pnl" style="color:'+c+'">'+(w.days?calWeekVal(w):'—')+'</div><div class="cwc-days">'+w.days+' trade'+(w.days!==1?'s':'')+'</div></div>';}).join('');
+  try{renderCalActions();}catch(e){}
   document.getElementById('cprev').onclick=function(){calMo--;if(calMo<0){calMo=11;calYr--;}renderCal();};
   document.getElementById('cnext').onclick=function(){calMo++;if(calMo>11){calMo=0;calYr++;}renderCal();};
+}
+// ── Compartir el mes como imagen 9:16 (journal-share.js) ──
+var _shrMode='r',_shrCanvas=null,_shrBusy=0;
+function renderCalActions(){
+  var el=document.getElementById('cal-head-actions');if(!el)return;
+  var connected=false;try{connected=_hasLocalBroker();}catch(e){}
+  el.innerHTML=(connected?'<button class="acct-refresh" onclick="refreshBrokerNow(event)" title="Sincroniza tus trades con el broker ahora"><span class="arf-ico">⟳</span> RESYNC</button>':'')
+    +'<button class="cal-share-btn" id="cal-share-btn" onclick="openShare()" title="Crea una imagen vertical 9:16 de tu mes">⬆ Compartir</button>';
+}
+function _shrModel(){
+  var FT=getFilteredT(_dfShared);   // solo las operaciones del propio usuario (mismo alcance que el calendario)
+  var mt=FT.filter(function(t){var d=new Date(t.date+'T00:00:00');return d.getMonth()===calMo&&d.getFullYear()===calYr;});
+  var ms=stats(mt);
+  return LBCShare.buildModel({trades:FT,year:calYr,month:calMo,mode:_shrMode,acctSize:acctSize(),st:{wr:ms.wr}});
+}
+function _shrPaint(){
+  var msg=document.getElementById('shr-msg');
+  LBCShare.loadFonts().then(function(){
+    var m=_shrModel();_shrCanvas=LBCShare.render(m,2);
+    var pv=document.getElementById('shr-prev');pv.src=_shrCanvas.toDataURL('image/png');
+    document.querySelectorAll('#shr-seg button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m.mode);});
+    if(m.mode!==_shrMode&&msg)msg.textContent='Para mostrar % define el tamaño de tu cuenta (⚙); mostramos R.';
+    else if(msg)msg.textContent='';
+    _shrMode=m.mode;
+  });
+}
+function openShare(){
+  var ov=document.getElementById('shr-ov');
+  if(!ov){
+    ov=document.createElement('div');ov.id='shr-ov';ov.className='shr-ov';
+    ov.onclick=function(e){if(e.target===ov)closeShare();};
+    ov.innerHTML='<div class="shr-box" role="dialog" aria-label="Compartir mi mes"><h3>Compartir mi mes</h3>'
+      +'<div class="shr-seg" id="shr-seg" role="group" aria-label="Qué mostrar"><button data-m="r" onclick="setShareMode(\'r\')">Solo R</button><button data-m="pct" onclick="setShareMode(\'pct\')">Solo %</button><button data-m="usd" onclick="setShareMode(\'usd\')">Con $</button></div>'
+      +'<img id="shr-prev" class="shr-prev" alt="Vista previa 9:16">'
+      +'<div class="shr-act"><button class="shr-go" onclick="shareToStories()">Compartir en Stories</button><button class="shr-dl" onclick="downloadShare()">Descargar PNG</button></div>'
+      +'<div class="shr-msg" id="shr-msg"></div></div>';
+    document.body.appendChild(ov);
+  }
+  ov.classList.add('on');_shrPaint();
+}
+function closeShare(){var ov=document.getElementById('shr-ov');if(ov)ov.classList.remove('on');}
+function setShareMode(m){_shrMode=m;_shrPaint();}
+function _shrFileName(){return 'liberato-journal-'+calYr+'-'+pad(calMo+1)+'.png';}
+function _shrBlob(cb){_shrCanvas.toBlob(cb,'image/png');}
+function downloadShare(){
+  _shrBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=_shrFileName();document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);});
+}
+// Instagram Stories desde la web: no hay API pública para webs (el «Sharing to Stories» de Meta es para apps
+// nativas con App ID de Facebook). Se usa la Web Share API con el archivo; si el navegador no lo admite, se descarga.
+function shareToStories(){
+  var msg=document.getElementById('shr-msg');
+  _shrBlob(function(b){
+    var f;try{f=new File([b],_shrFileName(),{type:'image/png'});}catch(e){f=null;}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){
+      navigator.share({files:[f],title:'Mi journal · Liberato Community'}).catch(function(e){if(e&&e.name!=='AbortError'&&msg)msg.textContent='No se pudo abrir el menú de compartir. Usa «Descargar PNG».';});
+    }else{
+      downloadShare();
+      if(msg)msg.textContent='Imagen descargada: en Instagram toca «Tu historia» y elige esta foto de la galería.';
+    }
+  });
 }
 function openDayDetail(ds){
   // Respeta la CUENTA activa: si el trader filtró por su cuenta de futuros, el detalle
