@@ -1,5 +1,5 @@
 /* Liberato Community — consentimiento de cookies / analítica.
-   Carga Metricool SOLO tras aceptar. Las cookies esenciales (sesión) no requieren consentimiento.
+   Carga Metricool y el Meta Pixel SOLO tras aceptar (nada antes, ni si se rechaza). Las cookies esenciales (sesión) no requieren consentimiento.
    Reemplaza la inyección inline de Metricool que antes cargaba sin consentir (auditoría 29-oct). */
 (function(){
   var KEY='lbc_cookie_consent';                       // 'accepted' | 'rejected'
@@ -13,8 +13,18 @@
       h.appendChild(c);
     }catch(e){}
   }
+  var PX_ID='1170040262018171';
+  function loadPixel(){
+    if(window.__lbcPX)return; window.__lbcPX=true;
+    try{
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
+      s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init',PX_ID); fbq('track','PageView');
+    }catch(e){}
+  }
   var choice=null; try{choice=localStorage.getItem(KEY);}catch(e){}
-  if(choice==='accepted'){ loadMetricool(); return; }
+  if(choice==='accepted'){ loadMetricool(); loadPixel(); return; }
   if(choice==='rejected'){ return; }
   function set(v){ try{localStorage.setItem(KEY,v);}catch(e){} }
   function banner(){
@@ -40,7 +50,7 @@
       +'<button type="button" id="lbc-cc-yes" style="'+BTN+'font-weight:700;border:1px solid rgba(255,255,255,0.10);background:var(--lbc-primary-bg,linear-gradient(180deg,#E7CC74 0%,#CCA94F 58%,#B8933A 130%));color:var(--lbc-on-gold,#0B0B12);">'+(EN?'Accept':'Aceptar')+'</button>'
       +'</div>';
     document.body.appendChild(d);
-    document.getElementById('lbc-cc-yes').onclick=function(){ set('accepted'); if(d.parentNode)d.parentNode.removeChild(d); loadMetricool(); };
+    document.getElementById('lbc-cc-yes').onclick=function(){ set('accepted'); if(d.parentNode)d.parentNode.removeChild(d); loadMetricool(); loadPixel(); };
     document.getElementById('lbc-cc-no').onclick=function(){ set('rejected'); if(d.parentNode)d.parentNode.removeChild(d); };
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', banner); else banner();

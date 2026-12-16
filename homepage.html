@@ -2026,23 +2026,7 @@ html.lbc-v101 .footer-lang .lbc-seg__item{min-height:40px;font-family:var(--lbc-
 }
 html.lbc-v101{scrollbar-gutter:stable;}   /* al bloquear el fondo no baila el ancho de la página */
 </style>
-<!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1170040262018171');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1170040262018171&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
+<!-- Meta Pixel: se carga desde consent.js, solo tras aceptar las cookies -->
 <script src="afiliado.js"></script>
 </head>
 <body>
@@ -3805,7 +3789,7 @@ function submitNewsletter(){
   var _api='https://web-production-33671.up.railway.app';
   var _post=function(path,payload){return fetch(_api+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});};
   var _respaldo=false;
-  _post('/api/waitlist',{email:email,name:name,consent:true,source:((new URLSearchParams(location.search)).get('src')||'homepage')}).then(function(r){
+  _post('/api/waitlist',Object.assign({email:email,name:name,consent:true,source:lbcOrigenAlta()},lbcUtm())).then(function(r){
     if(r.ok||r.status===400||r.status===429) return r;
     _respaldo=true;
     return _post('/api/contact',{name:'Waitlist lanzamiento',email:email,subject:'Nueva inscripción waitlist',description:'Alta waitlist (notificarme cuando abra): '+email});
@@ -3826,6 +3810,32 @@ function submitNewsletter(){
   });
 }
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeNewsletter();});
+// Origen del alta por pieza (D4, Consejo c-20261211-virales): el backend guarda solo [a-z0-9_-] y 40 caracteres,
+// así que el UTM de la pieza viaja dentro de `source` (p. ej. ig_c744). Se recuerda en esta pestaña por si
+// el visitante navega antes de apuntarse. Sin UTM ni src: «homepage», como hasta ahora.
+function lbcOrigenAlta(){
+  var q=new URLSearchParams(location.search),g=function(k){return (q.get(k)||'').trim();};
+  var limpio=function(t){return t.toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40);};
+  var o=limpio(g('src')||[g('utm_source'),g('utm_content')||g('utm_campaign')].filter(Boolean).join('_'));
+  try{ if(o) sessionStorage.setItem('lbc_origen',o); else o=limpio(sessionStorage.getItem('lbc_origen')||''); }catch(e){}
+  return o||'homepage';
+}
+// utm_source / utm_medium / utm_campaign tal cual llegan en el enlace de la pieza; se guardan en la fila del alta.
+function lbcUtm(){
+  var q=new URLSearchParams(location.search),o={},hay=false;
+  ['utm_source','utm_medium','utm_campaign'].forEach(function(k){var v=(q.get(k)||'').trim().slice(0,100);if(v){o[k]=v;hay=true;}});
+  try{ if(hay) sessionStorage.setItem('lbc_utm',JSON.stringify(o)); else o=JSON.parse(sessionStorage.getItem('lbc_utm')||'{}')||{}; }catch(e){}
+  return o;
+}
+// ?lista=1 abre directamente el formulario de la lista de espera (enlaces de stories y reels).
+(function(){
+  try{ lbcOrigenAlta(); lbcUtm(); }catch(e){}
+  if(new URLSearchParams(location.search).get('lista')==='1'){
+    var abrir=function(){ try{ openNewsletter(); }catch(e){} };
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(abrir,400);});
+    else setTimeout(abrir,400);
+  }
+})();
 </script>
 
 <script>
