@@ -2546,6 +2546,7 @@ window.profileSetLang=profileSetLang;window.profileChangePassword=profileChangeP
       <div class="acct-picker" id="acct-picker-dash"></div>
       <div id="dfp-dash" class="dfp-instance"></div>
     </div>
+    <div id="rules-banner"></div>
     <div class="ph"><div class="ph-eyebrow">◆ Tu progreso como trader</div><h1 class="ph-title">Dashboard <strong>Personal</strong></h1></div>
     <div class="ai-coach-card" id="dash-ai"></div>
 
@@ -2698,6 +2699,8 @@ window.profileSetLang=profileSetLang;window.profileChangePassword=profileChangeP
       <button class="fchip" data-rt="diahora" onclick="setReportTab('diahora')">Día &amp; Hora</button>
       <button class="fchip" data-rt="simbolo" onclick="setReportTab('simbolo')">Símbolo</button>
       <button class="fchip" data-rt="playbook" onclick="setReportTab('playbook')">Playbook</button>
+      <button class="fchip" data-rt="ev" onclick="setReportTab('ev')">EV &amp; R:R</button>
+      <button class="fchip" data-rt="reglas" onclick="setReportTab('reglas')">Reglas</button>
       <button class="fchip" data-rt="orderflow" onclick="setReportTab('orderflow')">Order Flow</button>
       <button class="fchip" data-rt="calidad" onclick="setReportTab('calidad')">Calidad de datos</button>
     </div>
@@ -2951,8 +2954,9 @@ window.profileSetLang=profileSetLang;window.profileChangePassword=profileChangeP
       <div style="width:54px;height:54px;border-radius:15px;background:rgba(204,169,79,0.14);display:inline-flex;align-items:center;justify-content:center;font-size:25px;margin-bottom:12px;">🔗</div>
       <div style="font-size:17px;font-weight:700;color:var(--text);">Conecta tu broker</div>
       <div style="font-size:12px;color:var(--text3);line-height:1.55;margin-top:6px;">Autoriza una vez y tus trades entran solos, con precio y P&L exactos.<br><strong style="color:var(--gold);">Solo lectura</strong> — nadie puede operar en tu cuenta.</div>
-      <button onclick="connectBroker('snaptrade')" style="width:100%;margin-top:18px;padding:16px;border-radius:13px;border:0;background:var(--gold);color:#0a0a0a;font-weight:700;font-size:14.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px rgba(204,169,79,0.28);font-family:'DM Mono',monospace;">Conectar mi broker →</button>
-      <div style="font-size:10px;color:var(--text3);margin-top:11px;font-family:'DM Mono',monospace;letter-spacing:0.05em;">Tradovate · Topstep · Apex · IBKR · tastytrade · +20</div>
+      <button id="hero-connect-btn" onclick="connectBroker('tradovate')" style="width:100%;margin-top:18px;padding:16px;border-radius:13px;border:0;background:var(--gold);color:#0a0a0a;font-weight:700;font-size:14.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px rgba(204,169,79,0.28);font-family:'DM Mono',monospace;">Conectar Tradovate / NinjaTrader / Apex / Tradeify →</button>
+      <div style="font-size:10px;color:var(--text3);margin-top:11px;font-family:'DM Mono',monospace;letter-spacing:0.05em;">Apex y Tradeify: solo las cuentas que corren en Tradovate · Topstep: <a href="javascript:void(0)" onclick="document.getElementById('csv-fallback').open=true" style="color:var(--text3);">importa tu CSV</a></div>
+      <button id="snap-hero-btn" onclick="connectBroker('snaptrade')" style="display:none;width:100%;margin-top:10px;padding:11px;border-radius:10px;border:0.5px solid var(--border2);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;font-family:'DM Mono',monospace;">Otros brókeres (IBKR, Schwab, tastytrade…) vía SnapTrade →</button>
       <div id="broker-status" style="margin-top:12px;"></div>
     </div>
 
@@ -2964,13 +2968,19 @@ window.profileSetLang=profileSetLang;window.profileChangePassword=profileChangeP
       <a href="javascript:void(0)" onclick="connectTradestationManual()" style="font-size:10.5px;color:var(--text3);text-decoration:none;font-family:'DM Mono',monospace;">¿TradeStation da "Something Went Wrong"? · Conexión manual →</a>
     </div>
 
+    <!-- Interactive Brokers (Flex Web Service, solo lectura) -->
+    <div id="ib-connect-slot" style="margin-top:10px;">
+      <button onclick="connectBroker('ibkr')" style="width:100%;padding:13px;border-radius:12px;border:0.5px solid rgba(204,169,79,0.35);background:rgba(204,169,79,0.05);color:var(--gold);font-weight:600;font-size:12.5px;cursor:pointer;font-family:'DM Mono',monospace;">Interactive Brokers (token Flex) →</button>
+      <div id="ib-panel" style="margin-top:10px;"></div>
+    </div>
+
     <!-- Sincronizar: SOLO visible si ya hay un broker conectado -->
     <div id="broker-sync-row" style="text-align:center;margin-top:14px;display:none;">
       <a href="javascript:void(0)" onclick="syncAllBrokers()" style="font-size:11.5px;color:var(--green);text-decoration:none;font-family:'DM Mono',monospace;">↻ Sincronizar mis trades</a>
     </div>
 
     <!-- CSV colapsado (respaldo, no principal) -->
-    <details style="margin-top:18px;">
+    <details id="csv-fallback" style="margin-top:18px;">
       <summary style="cursor:pointer;font-size:10.5px;color:var(--text3);font-family:'DM Mono',monospace;text-align:center;list-style:none;padding:6px;">¿Tu broker no aparece? · Importar CSV</summary>
       <div class="fsec" style="margin-top:12px;">
         <input type="file" id="csv-input" accept=".csv,text/csv" style="display:none" onchange="handleCsvFile(event)">
@@ -2986,9 +2996,12 @@ window.profileSetLang=profileSetLang;window.profileChangePassword=profileChangeP
   </div>
 </div>
 
+<script src="journal-analytics.js"></script>
 <script>
 // ── CONSTANTS ──
-var CV={NQ:20,MNQ:2,ES:50,MES:5};
+// $ por punto de cada contrato de futuros (especificación de CME/CBOT/NYMEX/COMEX). Antes solo
+// NQ/MNQ/ES/MES: un RTY, YM, CL o GC caía en mult=1 → P&L dividido entre 50, 5, 1000 o 100.
+var CV={NQ:20,MNQ:2,ES:50,MES:5,RTY:50,M2K:5,YM:5,MYM:0.5,CL:1000,MCL:100,GC:100,MGC:10,SI:5000,NG:10000,ZB:1000,ZN:1000};
 // Raíz de un símbolo de futuros: quita '@'/'#' inicial y el código de mes+año del contrato
 // ('NQU25'→'NQ', 'MESZ25'→'MES', '@ES'→'ES'; deja 'NQ'/'ES'/equities intactos). Necesario
 // porque CV se indexa por raíz pero el broker manda el contrato completo → si no, mult=1.
@@ -3125,6 +3138,15 @@ function migrateAnonToUser(){
   }catch(e){}
 }
 function userKey(base){return base+'::'+currentUserId();}
+// AISLAMIENTO: lee SOLO el espacio de la cuenta actual. Si quedó un valor viejo sin
+// namespace (versiones anteriores lo compartían entre cuentas del mismo navegador), lo
+// adopta la primera cuenta que lo pida y lo BORRA del espacio común: nunca lo ve otra cuenta.
+function lbcOwnedGet(base){
+  try{var k=userKey(base);var v=localStorage.getItem(k);
+    if(v==null){var old=localStorage.getItem(base);
+      if(old!=null){localStorage.setItem(k,old);localStorage.removeItem(base);v=old;}}
+    return v;}catch(e){return null;}
+}
 // Migración one-shot: mueve la data global vieja (de Dave) a SU espacio actual.
 var _NS_BASES=['lbc_jrn_v3','lbc_playbooks_v1','lbc_checklists','lbc_broker_fills','lbc_ctx_fields_v1'];
 function migrateGlobalStores(){
@@ -3132,6 +3154,7 @@ function migrateGlobalStores(){
     _NS_BASES.forEach(function(b){
       var old=localStorage.getItem(b);
       if(old!=null && localStorage.getItem(userKey(b))==null){localStorage.setItem(userKey(b),old);}
+      if(old!=null){localStorage.removeItem(b);}   // el valor común no queda legible por otra cuenta
     });
     localStorage.setItem('lbc_ns_migrated','1');
   }catch(e){}
@@ -3186,7 +3209,7 @@ var T=loadTrades();
   try{
     var changed=false;
     T.forEach(function(t){
-      if(t.__demo)return;
+      if(t.__demo||t.orphanClose)return;   // cierre sin apertura: no es una posición abierta
       // SIN cierre real y no expirada = ABIERTA (da igual el broker). Saca del P&L
       // Cerrado las posiciones abiertas que quedaron como 'verified' o 'pending'.
       var openNow=(t.isOpen===true)||((t.exit==null||t.exit==='') && !t.expired);
@@ -3210,7 +3233,10 @@ function stats(arr){
   var pf=gl>0?Math.round((gw/gl)*100)/100:gw>0?9.9:0;
   var aw=w.length?Math.round(gw/w.length):0,al=l.length?Math.round(gl/l.length):0;
   var wr=Math.round((w.length/arr.length)*100);
-  return{n:arr.length,wins:w.length,losses:l.length,be:be,beRate:Math.round(be/arr.length*100),wr:wr,pf:pf,avgW:aw,avgL:al,exp:Math.round((wr/100)*aw-((100-wr)/100)*al),total:Math.round(arr.reduce(function(s,t){return s+t.pnl;},0))};
+  var tot=arr.reduce(function(s,t){return s+t.pnl;},0);
+  // Expectancy = P&L medio por trade (total/n). Antes: WR×avgW − (1−WR)×avgL, que contaba los
+  // break-even como PÉRDIDAS medias y usaba el WR redondeado → EV sesgado a la baja.
+  return{n:arr.length,wins:w.length,losses:l.length,be:be,beRate:Math.round(be/arr.length*100),wr:wr,pf:pf,avgW:aw,avgL:al,exp:Math.round(tot/arr.length),total:Math.round(tot)};
 }
 function bySetup(arr){
   var m={};arr.forEach(function(t){if(!m[t.setup])m[t.setup]={name:t.setup,tr:[],pnl:0,w:0};m[t.setup].tr.push(t);m[t.setup].pnl+=t.pnl;if(t.result==='win')m[t.setup].w++;});
@@ -3219,8 +3245,11 @@ function bySetup(arr){
 function pnlPeriod(arr,period){
   var now=new Date();
   if(period==='today'){var d=(typeof todayET==='function')?todayET():now.toISOString().split('T')[0];return arr.filter(function(t){return t.date===d;}).reduce(function(s,t){return s+t.pnl;},0);}  // FIX: fecha ET (los trades se fechan en ET); antes UTC daba $0 al revisar de noche
-  if(period==='week'){var day=now.getDay(),diff=now.getDate()-(day===0?6:day-1),mon=new Date(now);mon.setDate(diff);mon.setHours(0,0,0,0);return arr.filter(function(t){return new Date(t.date+'T00:00:00')>=mon;}).reduce(function(s,t){return s+t.pnl;},0);}
-  if(period==='month'){return arr.filter(function(t){var d=new Date(t.date+'T00:00:00');return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();}).reduce(function(s,t){return s+t.pnl;},0);}
+  // Semana y mes por el calendario de NUEVA YORK (los trades se fechan en ET). Antes se usaba
+  // la fecha local del navegador (Dubái, +8/9 h): el lunes de madrugada contaba otra semana.
+  var tET=(typeof todayET==='function')?todayET():now.toISOString().split('T')[0];
+  if(period==='week'){var td=new Date(tET+'T12:00:00Z'),wd=td.getUTCDay(),mon=new Date(td.getTime()-((wd+6)%7)*86400000).toISOString().slice(0,10);return arr.filter(function(t){return t.date>=mon&&t.date<=tET;}).reduce(function(s,t){return s+t.pnl;},0);}
+  if(period==='month'){var ym=tET.slice(0,7);return arr.filter(function(t){return String(t.date).slice(0,7)===ym;}).reduce(function(s,t){return s+t.pnl;},0);}
 }
 function f$(n){return(n>=0?'+$':'-$')+Math.abs(Math.round(n)).toLocaleString();}
 function fc(n){return n>0?'pos':n<0?'neg':'';}
@@ -3389,7 +3418,7 @@ function statsU(arr){
   var aw=w.length?(gw/w.length):0,al=l.length?(gl/l.length):0,wr=Math.round((w.length/arr.length)*100);
   var total=arr.reduce(function(a,t){return a+(tUnitVal(t)||0);},0);
   var rnd=function(x){return JUNIT==='money'?Math.round(x):Math.round(x*100)/100;};
-  return{n:arr.length,wins:w.length,losses:l.length,wr:wr,pf:pf,avgW:rnd(aw),avgL:rnd(al),exp:rnd((wr/100)*aw-((100-wr)/100)*al),total:rnd(total),unitNull:false};
+  return{n:arr.length,wins:w.length,losses:l.length,wr:wr,pf:pf,avgW:rnd(aw),avgL:rnd(al),exp:rnd(total/arr.length),total:rnd(total),unitNull:false};   // EV = media real (ver stats())
 }
 function unitLabel(){return JUNIT==='points'?'Puntos':JUNIT==='pct'?'% cuenta':'$';}
 function setJUnit(u){
@@ -3419,6 +3448,7 @@ function saveAcctSize(){
   if(typeof curView!=='undefined'&&curView)go(curView);
 }
 function renderDash(){
+  try{renderRulesBanner();}catch(e){}
   try{renderTrAccounts();}catch(e){}  // botón Cuentas también en Dashboard
   // Arranque en 0: usuario sin trades reales ve el empty-state con CTAs, no ceros.
   if(!DEMO_MODE && !T.length){
@@ -3837,14 +3867,9 @@ function acctMap(){try{return JSON.parse(localStorage.getItem(userKey('lbc_accou
 function acctLabel(num){var m=acctMap()[String(num)];return m&&m.name?m.name+' · #'+num:'#'+num;}
 function setActiveAccount(v){activeAccount=v;try{localStorage.setItem(userKey('lbc_active_account'),v);}catch(e){}go(curView);}
 function setTrDatePreset(preset){
-  function daysAgo(n){var d=new Date();d.setDate(d.getDate()-n);return toET(d.toISOString()).date;}
-  var end=todayET(),start=null;
-  if(preset==='today')start=end;
-  else if(preset==='7')start=daysAgo(7);
-  else if(preset==='30')start=daysAgo(30);
-  else if(preset==='90')start=daysAgo(90);
-  else {start=null;end=null;}
-  _dfShared.start=start;_dfShared.end=end;   // rango compartido
+  var roll=(preset==='today')?'back:0':(preset==='7'||preset==='30'||preset==='90')?'back:'+preset:null;
+  var rr=roll?dfpRollRange(roll):{start:null,end:null};
+  _dfShared.start=rr.start;_dfShared.end=rr.end;_dfShared.roll=roll;   // rango compartido (móvil: se recalcula cada día)
   try{dfpPersistRange();}catch(e){}
   try{dfpRenderBars();}catch(e){}
   document.querySelectorAll('[data-dp]').forEach(function(b){b.classList.toggle('active',b.dataset.dp===preset);});
@@ -4026,6 +4051,77 @@ function fixOpenStatus(){
   try{notif('Corregido','+'+n+' posiciones abiertas salieron del P&L Cerrado','✓');}catch(e){}
   go(curView);
 }
+// ── EV y R:R (journal-analytics.js) ──
+function evTable(rows,labelFn){
+  if(!rows.length)return '<div style="font-size:12px;color:var(--text3);padding:6px 2px;">Sin datos en este periodo.</div>';
+  var h='<div class="oft-table"><div class="oft-row oft-head" style="grid-template-columns:1.4fr repeat(7,1fr);"><span class="oft-l"></span><span>N</span><span>WR</span><span>BE</span><span>EV $</span><span>EV R</span><span>PF</span><span>Net</span></div>';
+  rows.forEach(function(r){
+    h+='<div class="oft-row" style="grid-template-columns:1.4fr repeat(7,1fr);"><span class="oft-l">'+_esc(labelFn?labelFn(r.key):r.key)+(r.small?'<span class="oft-hint"> '+_esc(r.note)+'</span>':'')+'</span>'
+      +'<span>'+r.n+'</span><span>'+r.wr+'%</span><span>'+r.beRate+'%</span>'
+      +'<span class="'+(r.evUSD>=0?'pos':'neg')+'">'+f$(r.evUSD)+'</span>'
+      +'<span class="'+((r.evR||0)>=0?'pos':'neg')+'">'+(r.evR!=null?((r.evR>=0?'+':'')+r.evR.toFixed(2)+'R'):'—')+(r.evR!=null?'<span class="oft-hint"> ('+r.nR+')</span>':'')+'</span>'
+      +'<span>'+(r.pf==null?'∞':r.pf.toFixed(2))+'</span>'
+      +'<span class="'+(r.total>=0?'pos':'neg')+'">'+f$(r.total)+'</span></div>';
+  });
+  return h+'</div>';
+}
+function renderEvTab(arr){
+  var ev=LBCAn.evAll(arr);
+  var cl=arr.filter(function(t){return t.status!=='open'&&t.status!=='pending'&&!t.isOpen&&!t.orphanClose;});
+  var moved=cl.filter(function(t){return t.stopMovedAgainst===true;});
+  var withBoth=cl.map(function(t){return {t:t,c:LBCAn.rrCompare(t)};}).filter(function(x){return x.c.planned!=null&&x.c.realized!=null;});
+  var avgPl=withBoth.length?withBoth.reduce(function(s,x){return s+x.c.planned;},0)/withBoth.length:null;
+  var avgRe=withBoth.length?withBoth.reduce(function(s,x){return s+x.c.realized;},0)/withBoth.length:null;
+  var rrBlock=withBoth.length
+    ?'<div style="display:flex;gap:18px;flex-wrap:wrap;font-size:13px;"><div><div style="font-size:11px;color:var(--text3);">R:R planeado medio</div><strong>'+avgPl.toFixed(2)+'</strong></div><div><div style="font-size:11px;color:var(--text3);">R realizado medio</div><strong class="'+(avgRe>=0?'pos':'neg')+'">'+(avgRe>=0?'+':'')+avgRe.toFixed(2)+'R</strong></div><div><div style="font-size:11px;color:var(--text3);">Operaciones comparables</div><strong>'+withBoth.length+'</strong></div></div>'
+      +(withBoth.length<LBCAn.MIN_N?'<div style="font-size:11px;color:var(--text3);margin-top:8px;">muestra pequeña ('+withBoth.length+')</div>':'')
+    :'<div style="font-size:12px;color:var(--text3);">Sin operaciones con stop y objetivo reales del bróker: no se calcula R:R (—).</div>';
+  var movedBlock=moved.length
+    ?'<div style="margin-top:12px;font-size:12px;color:#ef4444;font-weight:700;">⚠ '+moved.length+' operación(es) con el stop movido en contra</div>'
+      +moved.slice(0,10).map(function(t){return '<div style="font-size:11.5px;color:var(--text2);padding:3px 0;">'+_esc(t.date)+' '+_esc(t.time)+' · '+_esc(t.asset)+' · stop '+t.stop+' → '+t.stopFinal+'</div>';}).join('')
+    :'<div style="margin-top:12px;font-size:11.5px;color:var(--green);">✓ Ningún stop movido en contra en este periodo.</div>';
+  return repSection('R:R planeado frente a realizado',rrBlock+movedBlock)
+    +repSection('EV por playbook',evTable(ev.playbook,pbName))
+    +repSection('EV por hora de entrada (ET)',evTable(ev.hora))
+    +repSection('EV por día de la semana',evTable(ev.dia))
+    +repSection('EV por símbolo',evTable(ev.simbolo))
+    +'<div style="font-size:10.5px;color:var(--text3);line-height:1.6;padding:2px;">EV $ = P&amp;L neto medio por operación (comisiones incluidas). EV R = media del P&amp;L neto entre el riesgo inicial del stop del bróker, solo en operaciones con stop real (entre paréntesis, cuántas). BE = break-even aparte. Con menos de '+LBCAn.MIN_N+' operaciones: «muestra pequeña (N)».</div>';
+}
+// ── Reglas del trader (límites POR USUARIO, vacíos = sin aviso) ──
+var RULES_KEY='lbc_rules_v1';
+function loadRules(){try{var d=localStorage.getItem(userKey(RULES_KEY));if(d){var p=JSON.parse(d);if(p&&typeof p==='object')return p;}}catch(e){}return {maxDailyLoss:'',maxTrades:'',start:'',end:''};}
+function saveRulesFromForm(){
+  var g=function(id){var el=document.getElementById(id);return el?String(el.value||'').trim():'';};
+  var r={maxDailyLoss:g('rl-loss'),maxTrades:g('rl-n'),start:g('rl-start'),end:g('rl-end')};
+  try{localStorage.setItem(userKey(RULES_KEY),JSON.stringify(r));}catch(e){}
+  try{notif('Reglas guardadas',LBCAn.anyRule(r)?'Avisos activos':'Sin límites: no hay avisos','✓');}catch(e){}
+  renderReports();try{renderRulesBanner();}catch(e){}
+}
+function renderRulesBanner(){
+  var el=document.getElementById('rules-banner');if(!el)return;
+  var r=loadRules();if(!LBCAn.anyRule(r)){el.innerHTML='';return;}
+  var now=toET(new Date().toISOString());
+  var st=LBCAn.todayStatus(T,r,todayET(),now.time);
+  el.innerHTML=st.alerts.length?'<div style="margin:0 0 12px;padding:11px 14px;border-radius:10px;border:0.5px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.08);font-size:12.5px;color:#f5a3a3;line-height:1.6;"><strong>⚠ Reglas de hoy</strong><br>'+st.alerts.map(_esc).join('<br>')+'</div>':'';
+}
+function renderRulesTab(arr){
+  var r=loadRules(),on=LBCAn.anyRule(r);
+  function inp(id,lbl,val,ph,type){return '<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--text3);">'+lbl+'<input id="'+id+'" type="'+(type||'text')+'" value="'+_esc(val)+'" placeholder="'+ph+'" style="padding:9px 10px;border-radius:8px;border:0.5px solid var(--border2);background:rgba(255,255,255,0.03);color:var(--text);font-family:\'DM Mono\',monospace;width:140px;"></label>';}
+  var form='<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;">'
+    +inp('rl-loss','Pérdida máx. diaria ($)',r.maxDailyLoss,'vacío = sin límite','number')
+    +inp('rl-n','Máx. operaciones por día',r.maxTrades,'vacío = sin límite','number')
+    +inp('rl-start','Horario desde (ET)',r.start,'09:30','time')
+    +inp('rl-end','Horario hasta (ET)',r.end,'11:30','time')
+    +'<button onclick="saveRulesFromForm()" style="padding:10px 16px;border-radius:9px;border:0;background:var(--gold);color:#0a0a0a;font-weight:700;font-size:12.5px;cursor:pointer;">Guardar</button></div>'
+    +'<div style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6;">Son TUS límites y se guardan solo en tu cuenta. Vacíos por defecto: no recibes ningún aviso hasta que los pongas. Horas en Nueva York.</div>';
+  var out=repSection('Tus límites',form);
+  if(!on)return out+repSection('Avisos','<div style="font-size:12px;color:var(--text3);">Sin límites puestos: no hay avisos.</div>');
+  var br=LBCAn.ruleBreaks(arr,r).sort(function(a,b){return (b.date+b.time).localeCompare(a.date+a.time);});
+  var names={perdida_diaria:'Operaste tras superar la pérdida máxima',max_operaciones:'Más operaciones que el máximo',horario:'Fuera de horario'};
+  return out+repSection('Reglas rotas ('+br.length+')',br.length
+    ?br.slice(0,60).map(function(b){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:0.5px solid var(--border2);font-size:12px;"><span>'+_esc(b.date)+' '+_esc(b.time)+' · '+_esc(b.asset)+'</span><span style="color:#ef8a8a;text-align:right;">'+_esc(names[b.rule]||b.rule)+'<span style="color:var(--text3);"> · '+_esc(b.detail)+'</span></span></div>';}).join('')
+    :'<div style="font-size:12px;color:var(--green);">✓ Ninguna regla rota en tus operaciones.</div>');
+}
 function renderReports(){
   try{dfpRenderBars();}catch(e){}
   try{renderTrAccounts();}catch(e){}  // botón Cuentas también en Reportes
@@ -4058,6 +4154,10 @@ function renderReports(){
   } else if(repTab==='playbook'){
     var byPb=repAgg(arr,function(t){return t.playbookId||t.setup||'—';}).sort(function(a,b){return b.pnl-a.pnl;});
     body.innerHTML=repSection('Rendimiento por playbook / setup',repVBars(byPb,function(k){return pbName(k);}));
+  } else if(repTab==='ev'){
+    body.innerHTML=renderEvTab(arr);
+  } else if(repTab==='reglas'){
+    body.innerHTML=renderRulesTab(T.filter(function(t){return !t.__demo&&(activeAccount==='all'||String(t.account)===activeAccount);}));
   } else if(repTab==='orderflow'){
     // Analítica por trigger de order-flow: convierte el checklist en diagnóstico —
     // qué trigger/ubicación/régimen te hace ganar. Un trade cuenta en CADA trigger que marcó.
@@ -5753,13 +5853,13 @@ var DEFAULT_CHECKLIST=[
 
 function loadChecklists(){
   try{
-    var raw=localStorage.getItem(CHK_KEY);
+    var raw=lbcOwnedGet(CHK_KEY);
     if(raw){var p=JSON.parse(raw);if(p&&p.length)return p;}
   }catch(e){}
   // Por defecto: un solo checklist "Estándar"
   return [{name:'Estándar', items:DEFAULT_CHECKLIST.slice()}];
 }
-function saveChecklists(arr){try{localStorage.setItem(CHK_KEY,JSON.stringify(arr));}catch(e){}}
+function saveChecklists(arr){try{localStorage.setItem(userKey(CHK_KEY),JSON.stringify(arr));}catch(e){}}
 function getActiveChkIdx(){
   try{var i=parseInt(localStorage.getItem(CHK_ACTIVE_KEY));if(!isNaN(i))return i;}catch(e){}
   return 0;
@@ -5894,7 +5994,19 @@ function connectBroker(broker){
       .catch(function(){if(st)st.innerHTML='<div style="font-size:11px;color:#ef4444;text-align:center;">No se pudo conectar con el servidor.</div>';});
     return;
   }
-  // SnapTrade (portal multi-broker; incluye Tradovate y prop firms). app_user_id
+  if(broker==='ibkr'){ ibkrOpenPanel(); return; }
+  // Tradovate DIRECTO (OAuth propio, solo lectura): Tradovate, NinjaTrader y Apex/Tradeify sobre Tradovate.
+  if(broker==='tradovate'){
+    jbFetch(JOURNAL_BACKEND+'/api/broker/tradovate/connect')
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(d.configured&&d.auth_url){ window.location.href=d.auth_url; }   // login en la página de Tradovate: no vemos tu contraseña
+        else if(st)st.innerHTML='<div style="font-size:11px;color:var(--gold);background:rgba(204,169,79,0.08);border:0.5px solid rgba(204,169,79,0.25);border-radius:8px;padding:10px;line-height:1.5;">⏳ '+_esc(d.message||d.detail||'Tradovate aún no disponible.')+'</div>';
+      })
+      .catch(function(){if(st)st.innerHTML='<div style="font-size:11px;color:#ef4444;text-align:center;">No se pudo conectar con el servidor.</div>';});
+    return;
+  }
+  // SnapTrade (portal multi-broker: IBKR, Schwab, tastytrade, Webull…). app_user_id
   // identifica al estudiante en modo commercial (en personal se ignora).
   var body={app_user_id:currentUserId()};
   jbFetch(JOURNAL_BACKEND+'/api/broker/snaptrade/portal',{
@@ -5933,7 +6045,7 @@ function fill_instrKey(f){
 }
 function fill_wavg(legs){var n=0,d=0;legs.forEach(function(f){n+=(+f.price)*(+f.qty);d+=(+f.qty);});return d>0?n/d:0;}
 // Agrupa por instrumento+cuenta; cierra un round-trip cuando la posición vuelve a 0.
-function groupFills(fills){
+function groupFills(fills,orders){
   var seen={},clean=[];
   // Dedup por FILL ÚNICO (orden + índice de leg), NO por orden: antes se deduplicaba solo por
   // broker_order_id, así que una orden de 2 contratos reportada en 2 legs perdía un leg →
@@ -5947,17 +6059,75 @@ function groupFills(fills){
   var byKey={};
   clean.forEach(function(f){var k=fill_instrKey(f);(byKey[k]=byKey[k]||[]).push(f);});
   var trades=[];
+  var EPS=1e-9;   // la posición se compara con tolerancia (acciones fraccionadas: 0.1+0.2≠0.3)
   Object.keys(byKey).forEach(function(k){
     var seq=byKey[k].slice().sort(function(a,b){return String(a.time).localeCompare(String(b.time));});
     var pos=0,cycle=[];
+    function close(open){var rt=fill_buildRT(cycle,open);inferStopTarget(rt,cycle,orders);trades.push(rt);cycle=[];}
     seq.forEach(function(f){
-      cycle.push(f);
-      pos+=(String(f.side).toUpperCase()==='BUY'?1:-1)*(+f.qty);
-      if(pos===0){trades.push(fill_buildRT(cycle,false));cycle=[];}
+      var sgn=(String(f.side).toUpperCase()==='BUY'?1:-1), q=+f.qty, np=pos+sgn*q;
+      // GIRO de posición en un solo fill (p. ej. largo 1 → vende 2 → corto 1): antes el ciclo
+      // no pasaba por 0 y se fundían DOS operaciones en una. Se parte el fill: la parte que
+      // cierra va al ciclo actual y el resto abre el siguiente (comisión repartida).
+      if(Math.abs(pos)>EPS && Math.abs(np)>EPS && (pos>0)!==(np>0)){
+        var qc=Math.abs(pos), share=qc/q, comm=(f.commission!=null)?+f.commission:null;
+        cycle.push(Object.assign({},f,{qty:qc,commission:comm!=null?comm*share:comm}));
+        close(false);
+        cycle.push(Object.assign({},f,{qty:q-qc,commission:comm!=null?comm*(1-share):comm}));
+        pos=np; return;
+      }
+      cycle.push(f); pos=np;
+      if(Math.abs(pos)<EPS){pos=0;close(false);}
     });
-    if(cycle.length)trades.push(fill_buildRT(cycle,true)); // abierta/expirada/pierna huérfana
+    if(cycle.length)close(true); // abierta/expirada/pierna huérfana
   });
   return trades;
+}
+// ── STOP y OBJETIVO REALES desde las órdenes del bróker (sin escribirlos a mano) ──
+// Busca, en la misma cuenta y contrato, las órdenes del lado de SALIDA enviadas entre la
+// entrada (con 5 s de margen para los brackets que se envían a la vez) y la salida:
+//  · stop inicial = la PRIMERA orden de stop en el lado de pérdida (mide el riesgo planeado;
+//    si luego lo subiste a break-even, ese movimiento no cambia el R inicial);
+//  · objetivo     = la PRIMERA orden límite en el lado de ganancia.
+// Fuentes: fills ejecutados por stop/límite (stop_price/limit_price) y órdenes no ejecutadas
+// (canceladas por el bracket, expiradas o vivas) que manda el backend en "orders".
+function _msOf(x){var v=Date.parse(x||'');return isFinite(v)?v:null;}
+function inferStopTarget(t,cycle,orders){
+  try{
+    if(!t||!cycle||!cycle.length||t.instrument==='option')return t;
+    var first=cycle[0], sym=first.symbol, acct=first.account;
+    var exitSide=(t.direction==='long')?'SELL':'BUY';
+    var tIn=_msOf(first.time), tOut=t.isOpen?Infinity:_msOf(cycle[cycle.length-1].time);
+    if(tIn==null)return t;
+    if(tOut==null)tOut=Infinity;
+    var cands=[];
+    cycle.forEach(function(f){ if(String(f.side).toUpperCase()===exitSide) cands.push({type:f.order_type,stop:f.stop_price,limit:f.limit_price,at:_msOf(f.opened_time)}); });
+    (orders||[]).forEach(function(o){
+      if(o.symbol!==sym||String(o.account)!==String(acct)||String(o.side).toUpperCase()!==exitSide)return;
+      cands.push({type:o.order_type,stop:o.stop_price,limit:o.limit_price,at:_msOf(o.opened_time)});
+    });
+    var E=+t.entry, long=t.direction==='long', stops=[], tgts=[];
+    cands.forEach(function(c){
+      if(c.at==null||c.at<tIn-5000||c.at>tOut)return;
+      var ty=String(c.type||'');
+      if(/stop/i.test(ty)&&+c.stop>0&&(long?+c.stop<E:+c.stop>E))stops.push(c);
+      else if(/^limit$/i.test(ty)&&+c.limit>0&&(long?+c.limit>E:+c.limit<E))tgts.push(c);
+    });
+    var byAt=function(a,b){return a.at-b.at;};
+    stops.sort(byAt); tgts.sort(byAt);
+    if(stops.length){t.stop=+stops[0].stop;t.stopSource='broker';t.stopOrders=stops.length;
+      // ¿Alejaste el stop (más riesgo que el planeado)? Compara el ÚLTIMO stop con el PRIMERO.
+      // Los stops enviados a la vez que el primero (≤5 s: brackets de varios escalones, p. ej. MotiveWave
+      // «Bracket 3») son el mismo plan inicial, no un movimiento: solo cuentan los posteriores.
+      var later=stops.filter(function(x){return x.at>stops[0].at+5000;});
+      var lastStop=later.length?+later[later.length-1].stop:t.stop;
+      t.stopFinal=lastStop;
+      t.stopMovedAgainst=long?(lastStop<t.stop-1e-9):(lastStop>t.stop+1e-9);
+      if(t.stopMovedAgainst){(t.flags=t.flags||[]).push({code:'stop_movido_en_contra',severity:'amber',msg:'Moviste el stop en contra: inicial '+t.stop+' → final '+lastStop+' (más riesgo del planeado)'});}
+    }
+    if(tgts.length){t.target=+tgts[0].limit;t.targetSource='broker';}
+  }catch(e){}
+  return t;
 }
 function fill_buildRT(fills,open){
   var first=fills[0], isOpt=first.instrument==='option', mult=isOpt?100:(CV[rootSym(first.symbol)]||1);
@@ -5985,13 +6155,20 @@ function fill_buildRT(fills,open){
   // short vendió (cash +)=se queda la prima. exit=0 (asumida OTM). Se manda a revisión
   // por si fue ITM/asignada (el estudiante lo edita).
   var expired = open && isOpt && first.option && first.option.expiry && first.option.expiry < todayET();
+  // CIERRE SIN APERTURA: el ciclo empieza con una orden marcada CLOSE por el bróker (la compra
+  // fue antes de la ventana de días que se descarga). Antes se tomaba como un CORTO ABIERTO
+  // (p. ej. vender acciones que tenías = "corto de 213 QQQ"). Ahora se marca para revisar y no
+  // cuenta: no hay precio de entrada con el que calcular nada (Regla #1).
+  var orphanClose = open && !expired && String(first.open_close||'').toUpperCase()==='CLOSE';
+  if(orphanClose) dir = (dir==='long')?'short':'long';
   var closed = (!open) || expired;
   var flags=[];
-  if(expired) flags.push({code:'expiracion',severity:'amber',msg:'Opción expirada — asumida OTM (resultado = prima); edita si fue ITM/asignada'});
+  if(orphanClose) flags.push({code:'cierre_sin_apertura',severity:'red',msg:'Cierre sin su apertura en los datos del bróker (la entrada es anterior a la ventana descargada): no cuenta en tus métricas'});
+  else if(expired) flags.push({code:'expiracion',severity:'amber',msg:'Opción expirada — asumida OTM (resultado = prima); edita si fue ITM/asignada'});
   else if(open) flags.push({code:'open_position',severity:'amber',msg:'Posición abierta sin cierre en la ventana'});
   return {
     id:'bt_'+(ids[0]||(et.date+et.time+Math.random().toString(36).slice(2,6))),
-    source:'snaptrade', sourceFills:ids, broker_order_id:ids[0]||null,
+    source:((first.source==='tradestation'||first.source==='tradovate'||first.source==='ibkr')?first.source:'snaptrade'), sourceFills:ids, broker_order_id:ids[0]||null,
     dedupKey:'bo|'+ids.join(','),
     date:et.date, time:et.time, dow:et.dow, hour:et.hour,
     exitTime: etOut?(etOut.date+'T'+etOut.time):(expired?(first.option.expiry+'T16:00'):null),
@@ -5999,10 +6176,10 @@ function fill_buildRT(fills,open){
     account: first.account||null,
     asset: (isOpt&&first.option)?((first.option.underlying||'')+' '+(first.option.type||'')).trim():rootSym(first.symbol),
     direction:dir,
-    entry:Math.round(fill_wavg(inLegs)*100)/100,
+    entry:orphanClose?null:Math.round(fill_wavg(inLegs)*100)/100,
     exit: (!open)?Math.round(fill_wavg(outLegs)*100)/100:(expired?0:null),
-    expired: !!expired,
-    isOpen: !!(open && !expired),                   // ABIERTA de verdad (sin cierre y sin expirar)
+    expired: !!expired, orphanClose: !!orphanClose,
+    isOpen: !!(open && !expired && !orphanClose),                   // ABIERTA de verdad (sin cierre y sin expirar)
     realizedPnl: closed?(cash*mult):null,          // usado por calcTrade tal cual
     stop:null, target:null, contracts:peak||inLegs.length, mult:mult, fees:feesTot,
     setup:'Importado (broker)', playbookId:null,
@@ -6019,7 +6196,8 @@ function dedupKeyOf(t){return t.dedupKey||(t.broker_order_id?'bo|'+t.broker_orde
 // corregidos). Se PRESERVA todo lo que edita el usuario: note, checklist, setup, playbookId,
 // stop, target, status, chartDrawings, etc.
 var _BROKER_CALC_FIELDS=['realizedPnl','pnl','mult','fees','contracts','entry','exit','asset',
-  'points','risk','rr','result','direction','instrument','exitTime','isOpen','expired','flags'];
+  'points','risk','rr','result','direction','instrument','exitTime','isOpen','expired','flags','orphanClose','stopFinal','stopMovedAgainst'];
+function _isBrokerSrc(s){return s==='tradestation'||s==='snaptrade'||s==='tradovate'||s==='ibkr';}
 function mergeTrades(existing,incoming){
   var byKey={};existing.forEach(function(t){byKey[dedupKeyOf(t)]=t;});
   // Índice order-id → trade de broker. Casa ABIERTO↔CERRADO aunque cambie la dedupKey:
@@ -6027,18 +6205,18 @@ function mergeTrades(existing,incoming){
   // "abierto fantasma" permanente + id duplicado. Ahora se actualiza el MISMO trade.
   var byOid={};
   existing.forEach(function(t){
-    if(t.source==='tradestation'||t.source==='snaptrade')
+    if(_isBrokerSrc(t.source))
       (t.sourceFills||[]).forEach(function(oid){ if(oid!=null) byOid[String(oid)]=t; });
   });
   var added=[],dup=0,updated=0;
   incoming.forEach(function(t){
     var k=dedupKeyOf(t), ex=byKey[k];
-    if(!ex && (t.source==='tradestation'||t.source==='snaptrade')){
+    if(!ex && _isBrokerSrc(t.source)){
       var oids=t.sourceFills||[];
       for(var q=0;q<oids.length;q++){ if(oids[q]!=null && byOid[String(oids[q])]){ ex=byOid[String(oids[q])]; break; } }
     }
     if(ex){
-      if(ex.source==='tradestation'||ex.source==='snaptrade'){
+      if(_isBrokerSrc(ex.source)){
         _BROKER_CALC_FIELDS.forEach(function(fld){ if(t[fld]!=null) ex[fld]=t[fld]; });
         // el fresco puede traer MÁS fills (abierto→cerrado): adopta su identidad de ciclo
         if(t.sourceFills) ex.sourceFills=t.sourceFills;
@@ -6046,6 +6224,12 @@ function mergeTrades(existing,incoming){
         if(t.exitTime!=null) ex.exitTime=t.exitTime;
         if(t.isOpen===false && ex.status==='open')
           ex.status=(t.flags&&t.flags.some(function(x){return x.severity==='red';}))?'pending':'verified';
+        // Stop/objetivo deducidos del bróker: solo rellenan huecos (lo que escribió el trader manda).
+        if((ex.stop==null||ex.stop==='') && t.stop!=null && t.stopSource==='broker'){ex.stop=t.stop;ex.stopSource='broker';ex.stopOrders=t.stopOrders;}
+        if((ex.target==null||ex.target==='') && t.target!=null && t.targetSource==='broker'){ex.target=t.target;ex.targetSource='broker';}
+        // Recalcular con el stop que de verdad tiene el trade: antes se copiaban risk/rr/result
+        // calculados SIN stop y un trade con stop escrito a mano perdía su R al re-sincronizar.
+        try{ Object.assign(ex, calcTrade(ex)); }catch(e){}
         (t.sourceFills||[]).forEach(function(oid){ if(oid!=null) byOid[String(oid)]=ex; });  // reindexa
         updated++;                       // refrescado in-place (preserva ediciones del usuario)
       } else { dup++; }
@@ -6061,7 +6245,7 @@ function DQF(code,sev,msg){return {code:code,severity:sev,msg:msg};}
 function detectFlags(t){
   var f=[];
   if(!/^\d{4}-\d{2}-\d{2}$/.test(t.date))f.push(DQF('fecha_invalida','red','Fecha inválida'));
-  else if(new Date(t.date+'T00:00:00')>new Date())f.push(DQF('fecha_futura','red','Fecha en el futuro'));
+  else if(t.date>((typeof todayET==='function')?todayET():new Date().toISOString().slice(0,10)))f.push(DQF('fecha_futura','red','Fecha en el futuro'));   // comparar en ET, no en hora local
   if(t.instrument!=='option'&&t.instrument!=='equity'&&!CV[t.asset])f.push(DQF('simbolo_desconocido','amber','Símbolo no reconocido'));
   if(t.exit!=null&&t.entry>0&&Math.abs(t.pnl)>(t.contracts*t.mult*t.entry*3))f.push(DQF('pnl_improbable','amber','P&L fuera de rango plausible'));
   if(t.stop!=null&&+t.stop!==0){var wrong=t.direction==='long'?(+t.stop>=+t.entry):(+t.stop<=+t.entry);if(wrong)f.push(DQF('stop_lado_incorrecto','red','Stop del lado equivocado'));}
@@ -6072,8 +6256,8 @@ function logImport(source,info){
   try{var k=userKey('lbc_import_log');var log=JSON.parse(localStorage.getItem(k)||'[]');log.unshift(Object.assign({source:source,ts:Date.now()},info));localStorage.setItem(k,JSON.stringify(log.slice(0,50)));}catch(e){}
 }
 // Convierte fills crudos → round-trips, valida, deduplica y funde con el journal.
-function importFromBroker(fills){
-  var cand=groupFills(fills).map(calcTrade);
+function importFromBroker(fills,orders){
+  var cand=groupFills(fills,orders).map(calcTrade);
   cand.forEach(function(t){
     t.flags=(t.flags||[]).concat(detectFlags(t));
     // El motor distingue solo: ABIERTA (sin cierre) -> 'open' (nunca cuenta en KPIs,
@@ -6158,7 +6342,7 @@ function submitTradestationCode(){
 }
 // Sincroniza TODAS las fuentes conectadas (portal SnapTrade + TradeStation directo).
 // importFromBroker deduplica por fill, así que solaparlas es seguro.
-function syncAllBrokers(force){ try{syncTradestation();}catch(e){} try{syncBalances();}catch(e){} setTimeout(function(){try{syncFills(force);}catch(e){}},900); }
+function syncAllBrokers(force){ try{syncTradestation();}catch(e){} try{syncTradovate();}catch(e){} try{syncIbkr();}catch(e){} try{syncBalances();}catch(e){} setTimeout(function(){try{syncFills(force);}catch(e){}},900); }
 // Refleja en el modal si TradeStation ya está conectado: si lo está, el botón pasa a
 // "✓ Conectado · Desconectar" en vez de ofrecer conectar de nuevo.
 function refreshTsState(){
@@ -6284,10 +6468,13 @@ function syncTradestation(){
   jbFetch(JOURNAL_BACKEND+'/api/broker/tradestation/fills?days=120&app_user_id='+encodeURIComponent(currentUserId()))
     .then(function(r){return r.json();})
     .then(function(d){
-      if(!d.ok){if(st)st.innerHTML='<div style="font-size:11px;color:#ef4444;">'+_esc(d.detail||'No se pudo sincronizar TradeStation.')+'</div>';return;}
+      if(!d.ok){
+        // Antes el fallo (token perdido tras un redeploy, sesión caducada…) solo se veía con el modal abierto: el journal parecía «conectado» y no traía nada.
+        try{notif('TradeStation no sincroniza',(d.detail&&typeof d.detail==='string'&&d.detail.length<140?d.detail+' · ':'')+'abre «Conectar broker» y vuelve a conectar','⚠');}catch(e){}
+        if(st)st.innerHTML='<div style="font-size:11px;color:#ef4444;">'+_esc(d.detail||'No se pudo sincronizar TradeStation.')+'</div>';return;}
       var fills=d.trades||[];
       _setBrokerConnFlag(true);              // TradeStation conectado → durable
-      var r=importFromBroker(fills);
+      var r=importFromBroker(fills,d.orders||[]);
       if(curView)go(curView,true);   // refresco de fondo: re-render sin subir al top
       try{updateBrokerButtons();refreshBrokerSyncRow();}catch(e){}
       if(st)st.innerHTML='<div style="font-size:12px;color:var(--text2);background:rgba(46,232,164,0.06);border:0.5px solid rgba(46,232,164,0.28);border-radius:9px;padding:13px;line-height:1.7;">'
@@ -6296,6 +6483,91 @@ function syncTradestation(){
     })
     .catch(function(){if(st)st.innerHTML='<div style="font-size:11px;color:#ef4444;text-align:center;">Error de red al sincronizar TradeStation.</div>';});
 }
+// Tradovate DIRECTO: trae los fills (futuros) y los importa al journal.
+function syncTradovate(force){
+  var st=document.getElementById('broker-status');
+  jbFetch(JOURNAL_BACKEND+'/api/broker/tradovate/status').then(function(r){return r.json();})
+    .then(function(sd){ if(sd&&sd.expired){ try{notif('Tradovate','Vuelve a conectar Tradovate: la sesión caducó','⚠');}catch(e){} if(st)st.innerHTML='<div style="font-size:12px;color:var(--gold);background:rgba(204,169,79,0.08);border:0.5px solid rgba(204,169,79,0.25);border-radius:9px;padding:12px;">⚠ Vuelve a conectar Tradovate: la sesión caducó.<button onclick="connectBroker(\'tradovate\')" style="margin-left:10px;padding:6px 12px;border-radius:8px;border:0;background:var(--gold);color:#0a0a0a;font-weight:700;cursor:pointer;">Conectar</button></div>'; return null; }
+      if(!sd||!sd.connected){ if(force&&st)st.innerHTML=''; return null; } return jbFetch(JOURNAL_BACKEND+'/api/broker/tradovate/fills').then(function(r){return r.json();}); })
+    
+    .then(function(d){
+      if(d===null)return;   // Tradovate no conectado: nada que sincronizar
+      if(!d.ok){if(st)st.innerHTML='<div style="font-size:11px;color:#ef4444;">'+_esc(d.detail||'No se pudo sincronizar Tradovate.')+'</div>';return;}
+      var r=importFromBroker(d.trades||[],d.orders||[]);
+      _setBrokerConnFlag(true);
+      if(curView)go(curView,true);
+      try{updateBrokerButtons();}catch(e){}
+      if(st)st.innerHTML='<div style="font-size:12px;color:var(--text2);background:rgba(46,232,164,0.06);border:0.5px solid rgba(46,232,164,0.28);border-radius:9px;padding:13px;line-height:1.7;">✓ <strong style="color:var(--green);">'+r.added+'</strong> operaciones importadas. <div style="font-size:11px;color:var(--text3);margin-top:6px;">Tradovate no envía comisiones: el P&L es bruto hasta que las anotes. Sin stop real no hay R (—).</div></div>';
+    })
+    .catch(function(){if(st)st.innerHTML='<div style="font-size:11px;color:#ef4444;text-align:center;">Error de red al sincronizar Tradovate.</div>';});
+}
+// ── Interactive Brokers (Flex Web Service, solo lectura) ──
+var _IB_BOX='font-size:12px;color:var(--text2);background:rgba(204,169,79,0.06);border:0.5px solid rgba(204,169,79,0.25);border-radius:10px;padding:14px;line-height:1.65;text-align:left;';
+function _ibMsg(html,color){var p=document.getElementById('ib-msg');if(p)p.innerHTML='<div style="font-size:11px;color:'+(color||'var(--text3)')+';margin-top:8px;line-height:1.5;">'+html+'</div>';}
+function ibkrOpenPanel(){
+  var p=document.getElementById('ib-panel');if(!p)return;
+  jbFetch(JOURNAL_BACKEND+'/api/broker/ibkr/status').then(function(r){return r.json();}).catch(function(){return {};}).then(function(sd){
+    var conn=sd&&(sd.connected||sd.expired);
+    var h='<div style="'+_IB_BOX+'">'
+      +'<strong style="color:var(--gold);">Conectar Interactive Brokers (solo lectura)</strong>'
+      +(sd&&sd.expired?'<div style="color:#ef4444;margin-top:6px;">Tu token de IBKR caducó: genera uno nuevo.</div>':'')
+      +'<ol style="margin:8px 0 8px 18px;padding:0;">'
+      +'<li>Entra en <strong>Client Portal</strong> de IBKR → <strong>Rendimiento e informes</strong> (Performance &amp; Reports) → <strong>Flex Queries</strong>.</li>'
+      +'<li>En <strong>Activity Flex Query</strong> pulsa «+» y crea una query con la sección <strong>Trades</strong> (nivel <em>Execution</em>) y los campos: Symbol, Buy/Sell, Quantity, TradePrice, DateTime, IBCommission, AssetClass, TradeID, Open/CloseIndicator, y para opciones Strike, Expiry, Put/Call, UnderlyingSymbol. Formato: <strong>XML</strong>. Periodo: últimos 30 días o más.</li>'
+      +'<li>Guárdala y pulsa el icono <strong>Info (i)</strong> de la query: copia el <strong>Query ID</strong>.</li>'
+      +'<li>En «Flex Web Service Configuration» activa <strong>Flex Web Service Status</strong>, genera un token y cópialo. Si IBKR te deja elegir, usa la vigencia más larga.</li>'
+      +'<li>Pégalos aquí abajo.</li></ol>'
+      +'<input id="ib-token" type="password" autocomplete="off" placeholder="Token Flex" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:0.5px solid var(--border2);background:rgba(0,0,0,0.3);color:var(--text);margin-bottom:6px;font-family:\'DM Mono\',monospace;">'
+      +'<input id="ib-qid" inputmode="numeric" autocomplete="off" placeholder="Query ID (solo números)" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:0.5px solid var(--border2);background:rgba(0,0,0,0.3);color:var(--text);font-family:\'DM Mono\',monospace;">'
+      +'<div style="display:flex;gap:8px;margin-top:10px;"><button onclick="ibkrConnect()" style="flex:2;padding:11px;border-radius:9px;border:0;background:var(--gold);color:#0a0a0a;font-weight:700;cursor:pointer;">Conectar</button>'
+      +(conn?'<button onclick="ibkrDisconnect()" style="flex:1;padding:11px;border-radius:9px;border:0.5px solid #ef4444;background:transparent;color:#ef4444;cursor:pointer;">Borrar</button>':'')+'</div>'
+      +'<div id="ib-msg"></div>'
+      +'<div style="font-size:10.5px;color:var(--text3);margin-top:8px;">Solo lectura: el token Flex no puede operar. Se guarda cifrado, solo para tu usuario, y «Borrar» lo elimina. Sincroniza cada 5 min.</div></div>';
+    p.innerHTML=h;
+  });
+}
+function ibkrConnect(){
+  var t=(document.getElementById('ib-token')||{}).value||'', q=(document.getElementById('ib-qid')||{}).value||'';
+  t=t.trim(); q=q.trim();
+  if(!t||!q){_ibMsg('Pega el token Flex y el Query ID.','#ef4444');return;}
+  _ibMsg('<span class="ai-spinner"></span> Conectando con IBKR (puede tardar unos segundos)…');
+  jbFetch(JOURNAL_BACKEND+'/api/broker/ibkr/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t,query_id:q})})
+    .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+    .then(function(x){
+      if(!x.ok){_ibMsg(_esc((x.j&&x.j.detail)||'No se pudo conectar con IBKR.'),'#ef4444');return;}
+      var tk=document.getElementById('ib-token');if(tk)tk.value='';
+      _setBrokerConnFlag(true);
+      _ibMsg('✓ Conectado. Importando tus operaciones…','var(--green)');
+      syncIbkr(true);
+    }).catch(function(){_ibMsg('Error de red.','#ef4444');});
+}
+function ibkrDisconnect(){
+  jbFetch(JOURNAL_BACKEND+'/api/broker/ibkr/disconnect',{method:'POST'}).then(function(r){return r.json();})
+    .then(function(){var p=document.getElementById('ib-panel');if(p)p.innerHTML='<div style="font-size:11px;color:var(--green);">✓ Token de IBKR borrado.</div>';})
+    .catch(function(){_ibMsg('Error de red.','#ef4444');});
+}
+function syncIbkr(force){
+  var st=document.getElementById('broker-status');
+  jbFetch(JOURNAL_BACKEND+'/api/broker/ibkr/status').then(function(r){return r.json();})
+    .then(function(sd){
+      if(sd&&sd.expired){ try{notif('Interactive Brokers','Tu token de IBKR caducó: genera uno nuevo','⚠');}catch(e){} if(st)st.innerHTML='<div style="font-size:12px;color:var(--gold);background:rgba(204,169,79,0.08);border:0.5px solid rgba(204,169,79,0.25);border-radius:9px;padding:12px;">⚠ Tu token de IBKR caducó: genera uno nuevo.<button onclick="connectBroker(\'ibkr\')" style="margin-left:10px;padding:6px 12px;border-radius:8px;border:0;background:var(--gold);color:#0a0a0a;font-weight:700;cursor:pointer;">Reconectar</button></div>'; return null; }
+      if(!sd||!sd.connected)return null;
+      return jbFetch(JOURNAL_BACKEND+'/api/broker/ibkr/fills').then(function(r){return r.json();});
+    })
+    .then(function(d){
+      if(!d)return;
+      if(!d.ok){var m=_esc(d.detail||'No se pudo sincronizar IBKR.');if(st)st.innerHTML='<div style="font-size:11px;color:#ef4444;">'+m+'</div>';_ibMsg(m,'#ef4444');return;}
+      var r=importFromBroker(d.trades||[],d.orders||[]);
+      _setBrokerConnFlag(true);
+      if(curView)go(curView,true);
+      try{updateBrokerButtons();}catch(e){}
+      var w=(d.warnings||[]).map(function(x){return '<div>• '+_esc(x)+'</div>';}).join('');
+      var ok='✓ <strong>'+r.added+'</strong> operaciones importadas de IBKR.'+(w?'<div style="font-size:11px;color:var(--gold);margin-top:6px;">'+w+'</div>':'');
+      if(st)st.innerHTML='<div style="font-size:12px;color:var(--text2);background:rgba(46,232,164,0.06);border:0.5px solid rgba(46,232,164,0.28);border-radius:9px;padding:13px;line-height:1.7;">'+ok+'</div>';
+      _ibMsg(ok,'var(--green)');
+    })
+    .catch(function(){if(st)st.innerHTML='<div style="font-size:11px;color:#ef4444;text-align:center;">Error de red al sincronizar IBKR.</div>';});
+}
 function openCsvImport(){
   document.getElementById('csv-status').innerHTML='';
   document.getElementById('csv-preview').innerHTML='';
@@ -6303,6 +6575,8 @@ function openCsvImport(){
   document.getElementById('csv-overlay').classList.add('open');
   document.getElementById('csv-modal').classList.add('open');
   try{refreshTsState();}catch(e){}  // muestra Conectar vs Desconectar según estado real
+  jbFetch(JOURNAL_BACKEND+'/api/broker/snaptrade/status').then(function(r){return r.json();}).then(function(d){
+    var b=document.getElementById('snap-hero-btn'); if(b)b.style.display=(d&&d.configured&&d.available_for_you)?'block':'none';}).catch(function(){});
   // "Sincronizar" SOLO si ya hay broker conectado (local o TradeStation en servidor).
   var sr=document.getElementById('broker-sync-row');
   if(sr){
@@ -6690,11 +6964,11 @@ var DEFAULT_CTX_FIELDS={
 };
 
 function loadCtxFields(){
-  try{var d=localStorage.getItem(CTX_KEY);if(d){var p=JSON.parse(d);if(p&&typeof p==='object')return p;}}catch(e){}
+  try{var d=lbcOwnedGet(CTX_KEY);if(d){var p=JSON.parse(d);if(p&&typeof p==='object')return p;}}catch(e){}
   saveCtxFields(DEFAULT_CTX_FIELDS);
   return JSON.parse(JSON.stringify(DEFAULT_CTX_FIELDS));
 }
-function saveCtxFields(data){try{localStorage.setItem(CTX_KEY,JSON.stringify(data));}catch(e){}}
+function saveCtxFields(data){try{localStorage.setItem(userKey(CTX_KEY),JSON.stringify(data));}catch(e){}}
 var CTX_FIELDS=loadCtxFields();
 
 // Render the context form inside the trade drawer
@@ -6874,6 +7148,7 @@ window.addEventListener('pagehide', function(){
 });
 function go(v,keepScroll){
   curView=v;
+  try{dfpRefreshRoll();}catch(e){}   // rango móvil siempre hasta HOY (aunque la pestaña lleve días abierta)
   document.querySelectorAll('.view').forEach(function(el){el.classList.remove('active');});
   document.getElementById('v-'+v).classList.add('active');
   document.querySelectorAll('.sbi,.bti').forEach(function(el){el.classList.toggle('active',el.dataset.v===v);});
@@ -6907,12 +7182,12 @@ document.addEventListener('DOMContentLoaded', function(){
     // query param para que un refresh NO vuelva a disparar nada. Feedback vía toast.
     (function(){
       var _qs=new URLSearchParams(window.location.search);
-      var _ts=_qs.get('tradestation')==='ok', _st=_qs.get('snaptrade')==='ok';
-      if(!_ts&&!_st)return;
+      var _ts=_qs.get('tradestation')==='ok', _st=_qs.get('snaptrade')==='ok', _tv=_qs.get('tradovate')==='ok';
+      if(!_ts&&!_st&&!_tv)return;
       try{history.replaceState(null,'',window.location.pathname);}catch(e){}  // quita ?..=ok
       try{notif('Broker conectado','Sincronizando tus trades…','✓');}catch(e){}
       go('trades');
-      setTimeout(function(){try{ if(_ts)syncTradestation(); else syncFills(); }catch(e){}},400);
+      setTimeout(function(){try{ if(_ts)syncTradestation(); else if(_tv)syncTradovate(); else syncFills(); }catch(e){}},400);
     })();
     // ── AUTO-SYNC durable ────────────────────────────────────────────────
     // Si ya hay un broker conectado, sincronizar SOLO (sin que el usuario tenga
@@ -6984,13 +7259,34 @@ var MNAMES_S=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov',
 var DNAMES_S=['L','M','X','J','V','S','D'];
 
 // Rango "últimos N días" (incluye hoy). Default de todas las vistas = último mes.
-function dfpLastRange(days){var today=new Date();var from=new Date(today);from.setDate(from.getDate()-(days-1));return {start:from.toISOString().slice(0,10),end:today.toISOString().slice(0,10)};}
+function dfpLastRange(days){var rr=dfpRollRange('back:'+(days-1));rr.roll='back:'+(days-1);return rr;}
 var _DFP_DEFAULT_DAYS=30;   // Último mes por defecto en Mis Trades, Calendario y Reportes
 // Estado de filtros por vista (arranca en "Último mes")
 // RANGO DE FECHA COMPARTIDO por TODAS las vistas (Dashboard/Calendario/Trades/
 // Reportes). Se persiste en localStorage y se re-hidrata al cargar; default: último mes.
-function dfpLoadRange(){try{var raw=localStorage.getItem(userKey('lbc_dfrange'));if(raw){var o=JSON.parse(raw);if(o&&('start' in o))return {start:o.start||null,end:o.end||null};}}catch(e){}return dfpLastRange(_DFP_DEFAULT_DAYS);}
-function dfpPersistRange(){try{localStorage.setItem(userKey('lbc_dfrange'),JSON.stringify({start:_dfShared.start||null,end:_dfShared.end||null}));}catch(e){}}
+// Rango «móvil» (Hoy / 7 / 30 / 90 días / mes / año en curso): se guarda la REGLA, no las fechas,
+// y se recalcula con el día de hoy (hora de Nueva York). BUG corregido (16-dic): antes se guardaban
+// las fechas fijas, así que el «fin» se quedaba en el día en que se pulsó el preset y las operaciones
+// nuevas (días después) quedaban fuera del rango: el journal parecía no sincronizar.
+function dfpRollRange(roll){
+  var end=todayET();
+  function back(n){var d=new Date(end+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10);}
+  var m=/^back:(\d+)$/.exec(roll||'');
+  if(m)return {start:back(+m[1]),end:end};
+  if(roll==='mtd')return {start:end.slice(0,8)+'01',end:end};
+  if(roll==='ytd')return {start:end.slice(0,5)+'01-01',end:end};
+  return null;
+}
+function dfpLoadRange(){try{var raw=localStorage.getItem(userKey('lbc_dfrange'));if(raw){var o=JSON.parse(raw);
+  if(o&&o.roll){var rr=dfpRollRange(o.roll);if(rr){rr.roll=o.roll;return rr;}}
+  // Migración: rangos guardados por la versión anterior (fechas fijas) cuya duración es la de un preset
+  // (Hoy/7/30/90 días) eran presets congelados → pasan a móviles. Los rangos a mano de otra duración se respetan.
+  if(o&&o.start&&o.end&&!('roll' in o)){var span=Math.round((Date.parse(o.end+'T12:00:00Z')-Date.parse(o.start+'T12:00:00Z'))/864e5);
+    if(span===0||span===6||span===7||span===29||span===30||span===89||span===90){var rm=dfpRollRange('back:'+span);rm.roll='back:'+span;return rm;}}
+  if(o&&('start' in o))return {start:o.start||null,end:o.end||null};}}catch(e){}return dfpLastRange(_DFP_DEFAULT_DAYS);}
+function dfpPersistRange(){try{localStorage.setItem(userKey('lbc_dfrange'),JSON.stringify({start:_dfShared.start||null,end:_dfShared.end||null,roll:_dfShared.roll||null}));}catch(e){}}
+// Re-calcula el rango móvil con el día de hoy (si la pestaña lleva abierta de un día para otro).
+function dfpRefreshRoll(){if(_dfShared&&_dfShared.roll){var rr=dfpRollRange(_dfShared.roll);if(rr){_dfShared.start=rr.start;_dfShared.end=rr.end;}}}
 var _dfShared = dfpLoadRange();
 
 // ── Picker state (una instancia a la vez) ──
@@ -7165,10 +7461,12 @@ function dfpApply(inst){
   var range=_dfShared;   // rango COMPARTIDO por todas las vistas
   if(_dfpState.tempStart!==undefined)range.start=_dfpState.tempStart;
   if(_dfpState.tempEnd!==undefined)range.end=_dfpState.tempEnd;
+  range.roll=_dfpState.roll||null; _dfpState.roll=null;   // preset móvil o fechas fijas elegidas a mano
   try{dfpPersistRange();}catch(e){}
   dfpClose();
   try{dfpRenderBars();}catch(e){}   // sincroniza las 3 barras al rango compartido
-  if(range.start){var d=new Date(range.start+'T00:00:00');calMo=d.getMonth();calYr=d.getFullYear();}
+  // El calendario salta al mes del FIN del rango (el más reciente): con «30 días» el inicio cae en el mes anterior y se veía noviembre.
+  if(range.end||range.start){var d=new Date((range.end||range.start)+'T00:00:00');calMo=d.getMonth();calYr=d.getFullYear();}
   if(typeof curView!=='undefined'&&curView&&typeof go==='function')go(curView);
   else if(typeof renderDash==='function')renderDash();
 }
@@ -7199,7 +7497,7 @@ function dfpUpdateBarLabels(inst, range){
 // ── Clear ──
 function dfpClear(inst){
   _dfpState.tempStart=null;_dfpState.tempEnd=null;
-  _dfShared.start=null;_dfShared.end=null;   // "Todo" en el rango compartido
+  _dfShared.start=null;_dfShared.end=null;_dfShared.roll=null;   // "Todo" en el rango compartido
   try{dfpPersistRange();}catch(e){}
   dfpClose();
   try{dfpRenderBars();}catch(e){}
@@ -7236,22 +7534,18 @@ function dfpSelectDay(iso){
 
 // ── Preset ranges ──
 function dfpPreset(inst,days){
-  var today=new Date(),from=new Date(today);from.setDate(from.getDate()-days+1);
-  _dfpState.tempStart=from.toISOString().slice(0,10);
-  _dfpState.tempEnd=today.toISOString().slice(0,10);
+  var roll='back:'+Math.max(0,days-1), rr=dfpRollRange(roll);
+  _dfpState.tempStart=rr.start; _dfpState.tempEnd=rr.end; _dfpState.roll=roll;
   dfpApply(inst);
 }
 function dfpPresetMTD(inst){
-  var today=new Date();
-  var m=today.getMonth()+1;
-  _dfpState.tempStart=today.getFullYear()+'-'+(m<10?'0':'')+m+'-01';
-  _dfpState.tempEnd=today.toISOString().slice(0,10);
+  var rr=dfpRollRange('mtd');
+  _dfpState.tempStart=rr.start; _dfpState.tempEnd=rr.end; _dfpState.roll='mtd';
   dfpApply(inst);
 }
 function dfpPresetYTD(inst){
-  var today=new Date();
-  _dfpState.tempStart=today.getFullYear()+'-01-01';
-  _dfpState.tempEnd=today.toISOString().slice(0,10);
+  var rr=dfpRollRange('ytd');
+  _dfpState.tempStart=rr.start; _dfpState.tempEnd=rr.end; _dfpState.roll='ytd';
   dfpApply(inst);
 }
 

@@ -1167,6 +1167,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 <!-- v101 · capa de herramientas de miembros (nav, perfil) + afinado propio de Day Trading. Solo presentación: no toca datos ni lógica. -->
 <link rel="stylesheet" href="lbc-tools.css">
 <script src="lbc-tools.js" defer></script>
+<script src="gamma_cross.js"></script>
 <style id="v101-herramientas">
 /* Medidas y movimiento del terminal alineados con el sistema compartido (lbc-ui) */
 :root{--r-xl:var(--lbc-r-xl);--r-lg:var(--lbc-r-lg);--r-md:var(--lbc-r-md);--r-sm:var(--lbc-r-sm);}
@@ -4798,11 +4799,16 @@ function lbcHeadlineEs(h){
   var _moverAlertEl=null;
   // ═══ ALERTAS DE CRUCE DE NIVELES GAMMA ═══
   var _gammaAlertEl=null;
-  // Cooldown global de 15 min: tras una alerta, no se dispara otra hasta que pasen 15 min
-  var _GAMMA_COOLDOWN_MS=15*60*1000; // 15 minutos
-  var _gammaLastAlert=-_GAMMA_COOLDOWN_MS;  // permite que la PRIMERA alerta se dispare de inmediato
-  // Guarda de qué lado estaba el precio respecto a cada nivel (para detectar el cruce)
-  var _gammaSide={flip:null,call:null,put:null};
+  // Detector de cruce (gamma_cross.js): alerta SOLO cuando el precio atraviesa el
+  // nivel VIGENTE (o lo toca a ≤ touchPts puntos). Tras avisar, ese nivel queda en
+  // calma 10 min (window.LBC_GAMMA_CALMA_MIN) y luego vuelve a avisar si se cruza otra vez.
+  // Si el nivel se recalcula, se re-arma sin avisar (antes eso daba avisos falsos).
+  // Tolerancia configurable: window.LBC_GAMMA_TOUCH_PTS (puntos del índice).
+  var _gammaDet=(window.LBCGammaCross)?window.LBCGammaCross.createDetector({
+    touchPts:(typeof window.LBC_GAMMA_TOUCH_PTS==='number')?window.LBC_GAMMA_TOUCH_PTS:undefined,
+    cooldownMs:(typeof window.LBC_GAMMA_CALMA_MIN==='number')?window.LBC_GAMMA_CALMA_MIN*60000:undefined
+  }):null;
+  var _gammaQueue=[];
 
   // ════ SONIDO DE ALERTAS (chime suave y amistoso, Web Audio, sin archivos) ════
   var _lbcAudioCtx=null;
@@ -4874,7 +4880,7 @@ function lbcHeadlineEs(h){
       +'<span class="gamma-alert-tag">Cruce de Nivel Gamma</span>'
       +'<span class="gamma-alert-dir" style="background:'+dirBg+';color:'+dirColor+';">'+dirArrow+' '+dirWord+'</span>'
       +'</div>'
-      +'<div class="gamma-alert-hl">'+info.levelName+' cruzado '+dirWord.toLowerCase()+'</div>'
+      +'<div class="gamma-alert-hl">'+info.levelName+(info.kind==='touch'?' tocado ':' cruzado ')+dirWord.toLowerCase()+'</div>'
       +'<div class="gamma-alert-meta">'
       +'<span>Nivel <span style="color:var(--ink);">'+nfmt(info.levelPrice)+'</span></span>'
       +'<span>Precio <span style="color:'+dirColor+';">'+nfmt(info.crossPrice)+'</span></span>'
@@ -4895,55 +4901,33 @@ function lbcHeadlineEs(h){
     },20000);
   }
 
-  // Detecta si el precio cruzó algún nivel gamma relevante.
-  // Se llama en cada actualización de precio. Respeta el cooldown de 15 min.
+  // Detecta si el precio cruzó algún nivel gamma relevante. Se llama en cada tick
+  // de precio con el nivel vigente en ese momento (S.*). Ver gamma_cross.js.
+  function _gammaSessionId(){
+    var et=etNow();
+    return et.getFullYear()+'-'+(et.getMonth()+1)+'-'+et.getDate();
+  }
+  function _gammaDrain(){
+    if(!_gammaQueue.length)return;
+    showGammaAlert(_gammaQueue.shift());
+    if(_gammaQueue.length)setTimeout(_gammaDrain,6000);
+  }
   function checkGammaCross(prevPrice, newPrice){
-    if(!newPrice)return;
-    // Niveles a vigilar (solo los que existen)
+    if(!newPrice||!_gammaDet)return;
     var levels=[
-      {key:'flip', name:'Gamma Flip', type:'Punto de inflexión', price:S.gammaFlip},
-      {key:'call', name:'Call Wall',  type:'Resistencia',        price:S.callWall},
-      {key:'put',  name:'Put Wall',   type:'Soporte',            price:S.putWall}
+      {key:'flip', levelName:'Gamma Flip', levelType:'Punto de inflexión', price:S.gammaFlip},
+      {key:'call', levelName:'Call Wall',  levelType:'Resistencia',        price:S.callWall},
+      {key:'put',  levelName:'Put Wall',   levelType:'Soporte',            price:S.putWall},
+      {key:'mp',   levelName:'Max Pain',   levelType:'Imán de vencimiento',price:S.maxPain}
     ];
-    // GATE RTH: fuera de sesión regular NO se dispara alerta ni sonido.
-    // Aun así actualizamos el lado de cada nivel para no soltar un cruce
-    // "acumulado" en la próxima apertura del mercado.
-    if(!isRTH()){
-      for(var j=0;j<levels.length;j++){
-        if(!levels[j].price)continue;
-        _gammaSide[levels[j].key]=newPrice>=levels[j].price?'above':'below';
-      }
-      return;
-    }
-    var nowTs=Date.now();
-    for(var i=0;i<levels.length;i++){
-      var lv=levels[i];
-      if(!lv.price)continue;
-      // Determinar de qué lado está el precio ahora
-      var sideNow=newPrice>=lv.price?'above':'below';
-      var sidePrev=_gammaSide[lv.key];
-      // Inicializar el lado sin disparar alerta la primera vez (aunque no haya prevPrice)
-      if(sidePrev===null){_gammaSide[lv.key]=sideNow;continue;}
-      // Sin precio anterior válido no podemos confirmar cruce todavía
-      if(!prevPrice)continue;
-      // ¿Hubo cruce? (cambió de lado)
-      if(sideNow!==sidePrev){
-        _gammaSide[lv.key]=sideNow; // actualizar el lado SIEMPRE (aunque esté en cooldown)
-        // Verificar cooldown global de 15 min
-        if(nowTs-_gammaLastAlert < _GAMMA_COOLDOWN_MS)continue;
-        // Disparar alerta
-        _gammaLastAlert=nowTs;
-        showGammaAlert({
-          levelName:lv.name,
-          levelType:lv.type,
-          levelPrice:lv.price,
-          crossPrice:newPrice,
-          direction:sideNow==='above'?'up':'down'
-        });
-        // Solo una alerta por actualización aunque cruce varios niveles
-        break;
-      }
-    }
+    // GATE RTH: fuera de sesión regular NO hay alerta ni sonido, pero se sigue el
+    // precio para no soltar un cruce "acumulado" en la apertura.
+    if(!isRTH()){_gammaDet.track(levels,newPrice);return;}
+    var hits=_gammaDet.update(levels,newPrice,_gammaSessionId());
+    if(!hits.length)return;
+    var idle=!_gammaQueue.length;
+    for(var i=0;i<hits.length;i++)_gammaQueue.push(hits[i]);
+    if(idle)_gammaDrain();
   }
   function showMoverAlert(mover){
     // GATE RTH: fuera de sesión regular no hay popup ni sonido.
