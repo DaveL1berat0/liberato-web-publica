@@ -943,7 +943,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
   .tr-actions .sb-cta, .tr-actions .sb-ai-chat-btn{flex:1;min-height:46px;padding:10px 5px !important;font-size:10px !important;letter-spacing:0.02em !important;white-space:nowrap;line-height:1.2;text-align:center;overflow-wrap:normal;word-break:normal;hyphens:none;}
   /* Botón de broker: en móvil solo icono + "Broker" (el icono ya indica conectar/desconectar) */
   .tr-actions #hdr-broker-btn .brk-lbl{display:none;}
-  .tr-actions #hdr-broker-btn::after{content:'Broker';}
+  .tr-actions #hdr-broker-btn::after{content:'Bróker';}
   /* Chips: scroll horizontal de una sola fila (segmentado nativo) */
   #v-trades .frow, #v-reports .frow{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px;padding-bottom:3px;}
   #v-trades .frow::-webkit-scrollbar, #v-reports .frow::-webkit-scrollbar{display:none;}
@@ -2540,8 +2540,8 @@ window.profileSetLang=profileSetLang;window.profileChangePassword=profileChangeP
   <button class="sb-ai-chat-btn" onclick="openAIChat()" aria-label="Preguntar al AI Coach" style="width:100%;background:rgba(204,169,79,0.06);border:0.5px solid rgba(204,169,79,0.2);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--gold);cursor:pointer;letter-spacing:0.04em;font-family:'DM Mono',monospace;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;">
     <span style="font-size:12px;">✦</span> AI Coach
   </button>
-  <button id="sb-broker-btn" class="sb-ai-chat-btn" onclick="openCsvImport()" aria-label="Conectar broker" style="width:100%;background:rgba(204,169,79,0.06);border:0.5px solid rgba(204,169,79,0.2);border-radius:8px;padding:10px 12px;font-size:11px;color:rgba(232,228,217,0.75);cursor:pointer;letter-spacing:0.04em;font-family:'DM Mono',monospace;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;">
-    <span class="brk-ico" style="color:var(--gold);font-size:12px;">🔗</span> <span class="brk-lbl">Conectar broker</span>
+  <button id="sb-broker-btn" class="sb-ai-chat-btn" onclick="openCsvImport()" aria-label="Conectar bróker" style="width:100%;background:rgba(204,169,79,0.06);border:0.5px solid rgba(204,169,79,0.2);border-radius:8px;padding:10px 12px;font-size:11px;color:rgba(232,228,217,0.75);cursor:pointer;letter-spacing:0.04em;font-family:'DM Mono',monospace;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;">
+    <span class="brk-ico" style="color:var(--gold);font-size:12px;">🔗</span> <span class="brk-lbl">Conectar bróker</span>
   </button>
 </div>
 </nav>
@@ -2687,7 +2687,7 @@ window.profileSetLang=profileSetLang;window.profileChangePassword=profileChangeP
         <div id="dfp-tr" class="dfp-instance"></div>
         <div class="tr-actions">
           <button class="sb-cta" style="padding:10px 14px;" onclick="openForm()">+ Trade</button>
-          <button id="hdr-broker-btn" class="sb-cta" style="padding:10px 14px;background:rgba(204,169,79,0.1);color:var(--gold);border:0.5px solid rgba(204,169,79,0.3);" onclick="openCsvImport()"><span class="brk-ico">🔗</span> <span class="brk-lbl">Conectar broker</span></button>
+          <button id="hdr-broker-btn" class="sb-cta" style="padding:10px 14px;background:rgba(204,169,79,0.1);color:var(--gold);border:0.5px solid rgba(204,169,79,0.3);" onclick="openCsvImport()"><span class="brk-ico">🔗</span> <span class="brk-lbl">Conectar bróker</span></button>
           <button class="sb-ai-chat-btn" style="padding:10px 14px;font-size:10px;" onclick="openAIChat()">✦ AI Coach</button>
         </div>
       </div>
@@ -2970,12 +2970,12 @@ window.profileSetLang=profileSetLang;window.profileChangePassword=profileChangeP
 <div class="doverlay" id="csv-overlay" onclick="closeCsvImport()"></div>
 <div class="tdrawer" id="csv-modal">
   <div class="td-handle"></div>
-  <div class="td-head"><span class="td-title">Conectar broker</span><button aria-label="Cerrar" class="td-close" onclick="closeCsvImport()">✕</button></div>
+  <div class="td-head"><span class="td-title">Conectar bróker</span><button aria-label="Cerrar" class="td-close" onclick="closeCsvImport()">✕</button></div>
   <div class="td-body" id="csv-body">
     <!-- HERO: conectar broker en 1 paso, diseño propio -->
     <div style="border:1px solid rgba(204,169,79,0.28);border-radius:18px;padding:22px 20px;background:linear-gradient(180deg,rgba(204,169,79,0.07),rgba(204,169,79,0.015));text-align:center;">
       <div style="width:54px;height:54px;border-radius:15px;background:rgba(204,169,79,0.14);display:inline-flex;align-items:center;justify-content:center;font-size:25px;margin-bottom:12px;">🔗</div>
-      <div style="font-size:17px;font-weight:700;color:var(--text);">Conecta tu broker</div>
+      <div style="font-size:17px;font-weight:700;color:var(--text);">Conecta tu bróker</div>
       <div style="font-size:12px;color:var(--text3);line-height:1.55;margin-top:6px;">Autoriza una vez y tus trades entran solos, con precio y P&L exactos.<br><strong style="color:var(--gold);">Solo lectura</strong> — nadie puede operar en tu cuenta.</div>
       <button id="hero-connect-btn" onclick="connectBroker('tradovate')" style="width:100%;margin-top:18px;padding:16px;border-radius:13px;border:0;background:var(--gold);color:#0a0a0a;font-weight:700;font-size:14.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px rgba(204,169,79,0.28);font-family:'DM Mono',monospace;">Conectar Tradovate / NinjaTrader / Apex / Tradeify →</button>
       <div style="font-size:10px;color:var(--text3);margin-top:11px;font-family:'DM Mono',monospace;letter-spacing:0.05em;">Apex y Tradeify: solo las cuentas que corren en Tradovate · Topstep: <a href="javascript:void(0)" onclick="document.getElementById('csv-fallback').open=true" style="color:var(--text3);">importa tu CSV</a></div>
@@ -3004,12 +3004,12 @@ window.profileSetLang=profileSetLang;window.profileChangePassword=profileChangeP
 
     <!-- CSV colapsado (respaldo, no principal) -->
     <details id="csv-fallback" style="margin-top:18px;">
-      <summary style="cursor:pointer;font-size:10.5px;color:var(--text3);font-family:'DM Mono',monospace;text-align:center;list-style:none;padding:6px;">¿Tu broker no aparece? · Importar CSV</summary>
+      <summary style="cursor:pointer;font-size:10.5px;color:var(--text3);font-family:'DM Mono',monospace;text-align:center;list-style:none;padding:6px;">¿Tu bróker no aparece? · Importar CSV</summary>
       <div class="fsec" style="margin-top:12px;">
         <input type="file" id="csv-input" accept=".csv,text/csv" style="display:none" onchange="handleCsvFile(event)">
         <div id="csv-drop" onclick="document.getElementById('csv-input').click()" style="border:1px dashed rgba(255,255,255,0.14);border-radius:12px;padding:18px;text-align:center;cursor:pointer;background:rgba(255,255,255,0.015);">
           <div style="font-size:20px;margin-bottom:6px;opacity:0.7;">📄</div>
-          <div style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:3px;">Subir CSV del broker</div>
+          <div style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:3px;">Subir CSV del bróker</div>
           <div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;">La IA detecta las columnas</div>
         </div>
         <div id="csv-status"></div>
@@ -3853,7 +3853,7 @@ var _shrMode='r',_shrCanvas=null,_shrBusy=0;
 function renderCalActions(){
   var el=document.getElementById('cal-head-actions');if(!el)return;
   var connected=false;try{connected=_hasLocalBroker();}catch(e){}
-  el.innerHTML=(connected?'<button class="acct-refresh" onclick="refreshBrokerNow(event)" title="Sincroniza tus trades con el broker ahora"><span class="arf-ico">⟳</span> RESYNC</button>':'')
+  el.innerHTML=(connected?'<button class="acct-refresh" onclick="refreshBrokerNow(event)" title="Sincroniza tus trades con el bróker ahora"><span class="arf-ico">⟳</span> RESYNC</button>':'')
     +'<button class="cal-share-btn" id="cal-share-btn" onclick="openShare()" title="Crea una imagen vertical 9:16 de tu mes">⬆ Compartir</button>';
 }
 function _shrModel(){
@@ -3929,7 +3929,7 @@ function emptyStateHTML(){
     return '<div class="empty" style="padding:44px 20px;text-align:center;">'
       +'<div class="ei" style="font-size:42px;opacity:0.85;">📊</div>'
       +'<p style="font-size:15px;color:var(--text);font-weight:700;margin:8px 0 2px;">No hay operaciones en este filtro</p>'
-      +'<p style="font-size:12px;color:var(--text3);margin-bottom:18px;">Prueba con otra cuenta o rango de fechas, o vuelve a sincronizar con tu broker.</p>'
+      +'<p style="font-size:12px;color:var(--text3);margin-bottom:18px;">Prueba con otra cuenta o rango de fechas, o vuelve a sincronizar con tu bróker.</p>'
       +'<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
       +'<button onclick="syncAllBrokers(true)" style="padding:12px 20px;border-radius:9px;border:0;background:var(--gold);color:#0a0a0a;font-weight:700;font-size:12.5px;cursor:pointer;">↻ Sincronizar ahora</button>'
       +'<button onclick="openForm()" style="padding:12px 20px;border-radius:9px;border:0.5px solid var(--border2);background:transparent;color:var(--text2);font-size:12.5px;cursor:pointer;">+ Añadir trade</button>'
@@ -3938,9 +3938,9 @@ function emptyStateHTML(){
   return '<div class="empty" style="padding:44px 20px;text-align:center;">'
     +'<div class="ei" style="font-size:42px;opacity:0.85;">📊</div>'
     +'<p style="font-size:15px;color:var(--text);font-weight:700;margin:8px 0 2px;">Aún no tienes operaciones</p>'
-    +'<p style="font-size:12px;color:var(--text3);margin-bottom:18px;">Conecta tu broker para traer tus fills reales y empezar tu journal.</p>'
+    +'<p style="font-size:12px;color:var(--text3);margin-bottom:18px;">Conecta tu bróker para traer tus fills reales y empezar tu journal.</p>'
     +'<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
-    +'<button onclick="openCsvImport()" style="padding:12px 20px;border-radius:9px;border:0;background:var(--gold);color:#0a0a0a;font-weight:700;font-size:12.5px;cursor:pointer;">Conectar broker</button>'
+    +'<button onclick="openCsvImport()" style="padding:12px 20px;border-radius:9px;border:0;background:var(--gold);color:#0a0a0a;font-weight:700;font-size:12.5px;cursor:pointer;">Conectar bróker</button>'
     +'<button onclick="openForm()" style="padding:12px 20px;border-radius:9px;border:0.5px solid var(--border2);background:transparent;color:var(--text2);font-size:12.5px;cursor:pointer;">+ Añadir trade</button>'
     +'</div></div>';
 }
@@ -3981,10 +3981,10 @@ function _acctPickerHTML(){
   var opts='<div class="acct-menu-hd">Elige la cuenta a analizar</div>'
     +acctOptHtml('all','Todas las cuentas')
     +(accs.length?accs.map(function(a){return acctOptHtml(a,shortAcct(a));}).join('')
-                 :'<div class="acct-empty">Conecta o sincroniza tu broker para ver tus cuentas aquí</div>');
+                 :'<div class="acct-empty">Conecta o sincroniza tu bróker para ver tus cuentas aquí</div>');
   var connected=false; try{connected=_hasLocalBroker();}catch(e){}
   var refresh=connected
-    ? '<button class="acct-refresh" onclick="refreshBrokerNow(event)" title="Sincroniza tus trades con el broker ahora">'
+    ? '<button class="acct-refresh" onclick="refreshBrokerNow(event)" title="Sincroniza tus trades con el bróker ahora">'
         +'<span class="arf-ico">⟳</span> RESYNC</button>'
     : '';
   return '<button class="acct-btn" onclick="toggleAcctMenu(event)" title="Filtrar por cuenta"><span class="acct-ico">◈</span><span class="acct-cur">Cuentas</span>'+badge+'<span class="acct-caret">▼</span></button>'
@@ -3998,13 +3998,13 @@ function refreshBrokerNow(ev){
   var before=T.filter(function(t){return !t.__demo;}).length;
   var btns=document.querySelectorAll('.acct-refresh');
   Array.prototype.forEach.call(btns,function(b){b.classList.add('spinning');b.disabled=true;});
-  try{notif('Sincronizando…','Forzando re-sync con tu broker','⟳');}catch(e){}
+  try{notif('Sincronizando…','Forzando re-sync con tu bróker','⟳');}catch(e){}
   try{syncAllBrokers(true);}catch(e){}   // RESYNC manual → fuerza el refresh de SnapTrade
   setTimeout(function(){
     var added=T.filter(function(t){return !t.__demo;}).length-before;
     var bs=document.querySelectorAll('.acct-refresh');
     Array.prototype.forEach.call(bs,function(b){b.classList.remove('spinning');b.disabled=false;});
-    try{notif('Sincronización lista', added>0?('+'+added+' operación'+(added!==1?'es':'')+' nueva'+(added!==1?'s':'')):'Sin operaciones nuevas — si acabas de operar, tu broker puede tardar unos minutos en reportarlo. Vuelve a darle a RESYNC en un momento.', added>0?'✓':'○');}catch(e){}
+    try{notif('Sincronización lista', added>0?('+'+added+' operación'+(added!==1?'es':'')+' nueva'+(added!==1?'s':'')):'Sin operaciones nuevas — si acabas de operar, tu bróker puede tardar unos minutos en reportarlo. Vuelve a darle a RESYNC en un momento.', added>0?'✓':'○');}catch(e){}
   },5200);
 }
 function renderTrAccounts(){
@@ -4326,7 +4326,7 @@ function renderReports(){
       q('Trades verificados',n,'')+q('% con stop registrado',pctl(withStop,n),'('+withStop+')')
       +q('% con contexto (VWAP/gamma/4H)',pctl(withCtx,n),'('+withCtx+')')+q('% enlazados a un playbook',pctl(withPb,n),'('+withPb+')')
       +q('En revisión (sin aprobar)',pend,'')+q('Opciones expiradas (inferidas)',exp,'')
-      +q('Comisiones no disponibles (broker)',feesUnknown,'P&L bruto')+q('Duplicados ignorados al importar',dup,''))
+      +q('Comisiones no disponibles (bróker)',feesUnknown,'P&L bruto')+q('Duplicados ignorados al importar',dup,''))
       +'<div style="font-size:10.5px;color:var(--text3);line-height:1.6;padding:0 4px;">Mejora la calidad completando stop y contexto en el detalle de cada trade, y enlazándolos a un playbook. Las opciones expiradas se asumen OTM: edita las que fueron ITM/asignadas.</div>';
   }
 }
@@ -6101,7 +6101,7 @@ function connectBroker(broker){
     .then(function(d){
       if(d.ok && d.url){
         window.open(d.url,'_blank','noopener');
-        if(st)st.innerHTML='<div style="font-size:11.5px;color:var(--text2);background:rgba(204,169,79,0.06);border:0.5px solid rgba(204,169,79,0.25);border-radius:9px;padding:12px;line-height:1.6;">✓ Portal abierto en otra pestaña. Autoriza tu broker (solo lectura) y vuelve aquí.<button onclick="syncFills()" style="width:100%;margin-top:10px;padding:11px;border-radius:9px;border:0;background:var(--gold);color:#0a0a0a;font-weight:700;font-size:12.5px;cursor:pointer;">↻ Sincronizar mis trades</button></div>';
+        if(st)st.innerHTML='<div style="font-size:11.5px;color:var(--text2);background:rgba(204,169,79,0.06);border:0.5px solid rgba(204,169,79,0.25);border-radius:9px;padding:12px;line-height:1.6;">✓ Portal abierto en otra pestaña. Autoriza tu bróker (solo lectura) y vuelve aquí.<button onclick="syncFills()" style="width:100%;margin-top:10px;padding:11px;border-radius:9px;border:0;background:var(--gold);color:#0a0a0a;font-weight:700;font-size:12.5px;cursor:pointer;">↻ Sincronizar mis trades</button></div>';
       }else{
         if(st)st.innerHTML='<div style="font-size:11px;color:var(--gold);background:rgba(204,169,79,0.08);border:0.5px solid rgba(204,169,79,0.25);border-radius:8px;padding:10px;line-height:1.5;">⏳ '+_esc(d.detail||d.message||'Conexión aún no disponible.')+'</div>';
       }
@@ -6376,7 +6376,7 @@ function fetchAccountsMap(){
 }
 function syncFills(force){
   var st=document.getElementById('broker-status');
-  if(st)st.innerHTML='<div style="font-size:11px;color:var(--text3);text-align:center;font-family:\'DM Mono\',monospace;"><span class="ai-spinner"></span> '+(force?'Forzando re-sincronización con tu broker…':'Sincronizando fills reales…')+'</div>';
+  if(st)st.innerHTML='<div style="font-size:11px;color:var(--text3);text-align:center;font-family:\'DM Mono\',monospace;"><span class="ai-spinner"></span> '+(force?'Forzando re-sincronización con tu bróker…':'Sincronizando fills reales…')+'</div>';
   fetchAccountsMap();
   // force=1 → el backend empuja a SnapTrade a re-sincronizar con el broker ANTES de
   // leer (RESYNC). Sin esto, SnapTrade devuelve lo cacheado y un trade recién hecho
@@ -6492,8 +6492,8 @@ function _applyBrokerBtn(connected){
   ['sb-broker-btn','hdr-broker-btn'].forEach(function(id){
     var b=document.getElementById(id);if(!b)return;
     var lbl=b.querySelector('.brk-lbl'),ico=b.querySelector('.brk-ico');
-    if(_brokerConnected){ b.setAttribute('onclick','brokerBtnDisconnect()'); if(lbl)lbl.textContent='Desconectar broker'; if(ico){ico.innerHTML=_brokerLogo();ico.style.display='inline-flex';ico.style.alignItems='center';} }
-    else { b.setAttribute('onclick','openCsvImport()'); if(lbl)lbl.textContent='Conectar broker'; if(ico)ico.textContent='🔗'; }
+    if(_brokerConnected){ b.setAttribute('onclick','brokerBtnDisconnect()'); if(lbl)lbl.textContent='Desconectar bróker'; if(ico){ico.innerHTML=_brokerLogo();ico.style.display='inline-flex';ico.style.alignItems='center';} }
+    else { b.setAttribute('onclick','openCsvImport()'); if(lbl)lbl.textContent='Conectar bróker'; if(ico)ico.textContent='🔗'; }
   });
 }
 function updateBrokerButtons(){
@@ -6530,7 +6530,7 @@ function lbcConfirmNo(){document.getElementById('lbc-cfm').classList.remove('ope
 function lbcConfirmYes(){var cb=_lbcCfmCb;lbcConfirmNo();if(cb){try{cb();}catch(e){}}}
 function brokerBtnDisconnect(){
   var nAll=T.filter(function(t){return !t.__demo;}).length;
-  lbcConfirm({icon:'⏻',title:'Desconectar broker',
+  lbcConfirm({icon:'⏻',title:'Desconectar bróker',
     msg:'Se cerrará la conexión y TODO vuelve a cero: se borran las '+nAll+' operaciones del journal. No se puede deshacer.',
     okText:'Desconectar y resetear',cancelText:'Cancelar',danger:true,
     onYes:function(){
@@ -6543,7 +6543,7 @@ function brokerBtnDisconnect(){
       // TODO a cero: borra todas las operaciones del journal.
       T=[]; saveTrades(T);
       _applyBrokerBtn(false); try{refreshTsState();}catch(e){}
-      try{notif('Broker desconectado','Journal reseteado a cero','⏻');}catch(e){}
+      try{notif('Bróker desconectado','Journal reseteado a cero','⏻');}catch(e){}
       if(curView)go(curView,true);   // refresco de fondo: re-render sin subir al top
     }});
 }
@@ -6556,7 +6556,7 @@ function syncTradestation(){
     .then(function(d){
       if(!d.ok){
         // Antes el fallo (token perdido tras un redeploy, sesión caducada…) solo se veía con el modal abierto: el journal parecía «conectado» y no traía nada.
-        try{notif('TradeStation no sincroniza',(d.detail&&typeof d.detail==='string'&&d.detail.length<140?d.detail+' · ':'')+'abre «Conectar broker» y vuelve a conectar','⚠');}catch(e){}
+        try{notif('TradeStation no sincroniza',(d.detail&&typeof d.detail==='string'&&d.detail.length<140?d.detail+' · ':'')+'abre «Conectar bróker» y vuelve a conectar','⚠');}catch(e){}
         if(st)st.innerHTML='<div style="font-size:11px;color:#ef4444;">'+_esc(d.detail||'No se pudo sincronizar TradeStation.')+'</div>';return;}
       var fills=d.trades||[];
       _setBrokerConnFlag(true);              // TradeStation conectado → durable
@@ -6771,7 +6771,7 @@ function analyzeCsvWithAI(sample, totalRows, fullText){
 function renderCsvPreview(data){
   var trades=data.trades;
   var det=data.detected||{};
-  var brokerInfo=det.broker?('<div style="font-size:11px;color:var(--text3);font-family:DM Mono,monospace;margin-bottom:10px;">Broker detectado: <span style="color:var(--gold);">'+_esc(det.broker)+'</span> · '+trades.length+' trades encontrados</div>'):'';
+  var brokerInfo=det.broker?('<div style="font-size:11px;color:var(--text3);font-family:DM Mono,monospace;margin-bottom:10px;">Bróker detectado: <span style="color:var(--gold);">'+_esc(det.broker)+'</span> · '+trades.length+' trades encontrados</div>'):'';
   // Tabla preview (primeros 8)
   var rows=trades.slice(0,8).map(function(t){
     var dirColor=t.direction==='long'?'var(--green)':'var(--red)';
@@ -7271,7 +7271,7 @@ document.addEventListener('DOMContentLoaded', function(){
       var _ts=_qs.get('tradestation')==='ok', _st=_qs.get('snaptrade')==='ok', _tv=_qs.get('tradovate')==='ok';
       if(!_ts&&!_st&&!_tv)return;
       try{history.replaceState(null,'',window.location.pathname);}catch(e){}  // quita ?..=ok
-      try{notif('Broker conectado','Sincronizando tus trades…','✓');}catch(e){}
+      try{notif('Bróker conectado','Sincronizando tus trades…','✓');}catch(e){}
       go('trades');
       setTimeout(function(){try{ if(_ts)syncTradestation(); else if(_tv)syncTradovate(); else syncFills(); }catch(e){}},400);
     })();
