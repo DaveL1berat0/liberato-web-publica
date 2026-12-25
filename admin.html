@@ -445,7 +445,7 @@
     if(!confirm('¿Enviar el correo al grupo "'+segment+'"?')) return;
     $('btn-email').disabled=true;
     try{ var r=await apiPost('/api/admin/email/broadcast',{segment:segment,subject:subject,html:html});
-      msg('email-msg','Enviado a '+r.recipients+' destinatarios · OK '+r.sent+' · fallos '+r.failed,'ok');
+      msg('email-msg','Enviado a '+r.recipients+' destinatarios · OK '+r.sent+' · fallos '+r.failed+' · sin permiso de correos (no enviados): '+r.without_consent_skipped,'ok');
     }catch(e){ msg('email-msg',e.message,'err'); } finally{ $('btn-email').disabled=false; }
   }
 

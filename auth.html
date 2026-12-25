@@ -89,6 +89,9 @@ body{
 .foot-link{text-align:center;margin-top:22px;font-size:var(--lbc-fs-md);color:var(--lbc-ink-2);}
 .foot-link + .foot-link{margin-top:16px;}
 .field-aside{display:flex;justify-content:flex-end;margin:-4px 0 18px;font-size:14px;}
+.mkt-consent{display:flex;gap:10px;align-items:flex-start;margin:2px 0 14px;font-size:12.5px;line-height:var(--lbc-lh-body);color:var(--lbc-ink-3);cursor:pointer;text-align:left;}
+.mkt-consent input{flex:0 0 18px;width:18px;height:18px;margin:2px 0 0;accent-color:#CCA94F;cursor:pointer;}
+.mkt-consent[hidden]{display:none;}
 .legal-accept{font-size:12.5px;line-height:var(--lbc-lh-body);color:var(--lbc-ink-3);margin-top:14px;text-align:center;text-wrap:pretty;}
 .legal-accept .link{font-weight:500;padding:12px 0;margin:-12px 0;}
 /* Mensajes: lbc-msg (el JS le pone la variante); vacío no ocupa sitio */
@@ -223,6 +226,11 @@ body{
         <div class="field-hint lbc-hint" id="reg-password-hint"><span class="dot" aria-hidden="true"><svg><use href="#i-check"/></svg></span><span data-es="Mínimo 8 caracteres" data-en="At least 8 characters">Mínimo 8 caracteres</span></div>
         <div class="field-err lbc-hint lbc-hint--error" id="reg-password-err" role="alert"></div>
       </div>
+      <!-- Correos de marketing: SIN marcar; texto exacto de Legal (11-dic). Solo en español: aún no hay texto en inglés aprobado. -->
+      <label class="mkt-consent" id="reg-mkt-row">
+        <input type="checkbox" id="reg-mkt" name="marketing_consent">
+        <span>Quiero recibir por correo contenido gratuito y novedades de Dave Liberato · Liberato Community (Emiravista L.L.C-FZ), como máximo uno al día. Puedo darme de baja en cualquier correo. He leído el <a class="link lbc-link" href="politicas.html#privacidad" target="_blank" rel="noopener">aviso de privacidad</a>.</span>
+      </label>
       <div class="msg" id="reg-msg"></div>
       <button type="submit" class="btn lbc-btn lbc-btn--primary lbc-btn--lg lbc-btn--block" id="btn-register" data-es="Crear cuenta" data-en="Create account">Crear cuenta</button>
     </form>
@@ -454,6 +462,7 @@ var state = {lang:'es', email:'', name:'', token:localStorage.getItem('lbc_token
 
 // ═══ TRADUCCIÓN ═══
 function applyLang(){
+  var mkt = document.getElementById('reg-mkt-row'); if(mkt) mkt.hidden = state.lang !== 'es';
   document.querySelectorAll('[data-es]').forEach(function(el){
     var txt = el.getAttribute('data-'+state.lang);
     if(txt) el.textContent = txt;
@@ -668,7 +677,8 @@ async function doRegister(){
   setLoading('btn-register', true);
   try{
     var _trial=(new URLSearchParams(location.search).get('trial')||'').trim();  // link de evento ?trial=CODE
-    var data = await api('/api/auth/register', 'POST', {name:name, email:email, password:password, language:state.lang, trial_code:_trial});
+    var data = await api('/api/auth/register', 'POST', {name:name, email:email, password:password, language:state.lang, trial_code:_trial,
+      marketing_consent: state.lang === 'es' && document.getElementById('reg-mkt').checked});
     state.email = email; state.name = name;
     pxTrack('Lead');  // cuenta creada en el backend
     // Verificación por correo: no viene token; hay que ingresar el código.
